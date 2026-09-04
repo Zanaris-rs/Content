@@ -1,2 +1,2 @@
 # <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
-npc 1792 wandering_spirit
+npc auto wandering_spirit
