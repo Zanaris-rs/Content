@@ -1,0 +1,7 @@
+// Per-npc state. Server-side only, so these need no reserved id - the packer names them.
+[kharzul_phase]
+type=int
+
+// QA: forces the next attack (1 melee, 2 volley, 3 ash fall). See ::~kharzul_next.
+[kharzul_next]
+type=int

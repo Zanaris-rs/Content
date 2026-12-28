@@ -1,0 +1,19 @@
+// Uses of the plugin hooks. Each [proc,kharzul_<hook>] is found by the generator and called from
+// the hook's dispatcher, guarded by ^plugin_kharzul_enabled - no core script names this plugin.
+
+// npc_death: runs after every npc death in the game. The active npc is the one that died; it has
+// already been removed, but npc_type and npc_coord still read it. The ruins' demons carry sigils.
+[proc,kharzul_npc_death]
+if (npc_type ! greater_demon & npc_type ! black_demon) {
+    return;
+}
+if (npc_findhero = ^false) {
+    return;
+}
+def_int $rate = ^kharzul_sigil_drop_rate;
+if (random($rate) = 0) {
+    obj_add(npc_coord, ashen_sigil, 1, ^lootdrop_duration);
+}
+
+[opheld1,ashen_sigil]
+mes("The sigil is warm. Scratched into the back: 'Where the demons gather, the Ash Fiend waits.'");

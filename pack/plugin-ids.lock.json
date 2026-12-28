@@ -9,14 +9,22 @@
         },
         "obj": {
             "dragon_scimitar": 20000,
-            "cert_dragon_scimitar": 20001
+            "cert_dragon_scimitar": 20001,
+            "ashen_cape": 20003,
+            "cert_ashen_cape": 20004,
+            "ashen_sigil": 20005
         },
         "loc": {
             "ghost_chest_closed": 12000,
             "ghost_chest_open": 12001
         },
         "npc": {
-            "wandering_spirit": 1792
+            "wandering_spirit": 1792,
+            "kharzul": 1794,
+            "kharzul_spawn": 1795
+        },
+        "varp": {
+            "kharzul_kills": 1200
         }
     },
     "tombstoned": {

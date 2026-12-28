@@ -3,5 +3,14 @@
 
 ^plugin_dragon_scimitar_enabled = 1
 ^plugin_ghost_chest_enabled = 1
+^plugin_kharzul_enabled = 1
 ^plugin_testkit_enabled = 1
 ^plugin_wandering_spirit_enabled = 1
+
+// kharzul settings - set in plugins.json under settings.kharzul
+^kharzul_enrage_percent = 50
+^kharzul_spawn_heal = 25
+^kharzul_volley_maxhit = 28
+^kharzul_ashfall_maxhit = 32
+^kharzul_cape_drop_rate = 24
+^kharzul_sigil_drop_rate = 128

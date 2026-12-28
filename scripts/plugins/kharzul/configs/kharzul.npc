@@ -1,0 +1,75 @@
+// Built on the greater demon model, which is native to 289 and so animates with demon_* as-is.
+// Recolours are RGB15 (the packer converts them): the three source colours are the ones the
+// black demon swaps out, so they are known to cover the body, the horns and the eyes.
+[kharzul]
+name=Kharzul
+desc=A demon of cinder and ash. The ruins have been warm since he came.
+size=3
+resizeh=140
+resizev=140
+walkanim=demon_walk
+readyanim=demon_ready
+op2=Attack
+vislevel=238
+model1=model_2942_npc
+recol1s=11264
+recol1d=9513
+recol2s=15393
+recol2d=32130
+recol3s=0
+recol3d=32452
+wanderrange=4
+maxrange=14
+attack=190
+strength=190
+defence=170
+hitpoints=280
+magic=160
+huntrange=8
+respawnrate=150
+attackrange=10
+huntmode=kharzul
+param=npc_forcemulti,^true
+param=attackrate,5
+param=stabdefence,60
+param=slashdefence,80
+param=crushdefence,70
+param=magicdefence,40
+param=rangedefence,90
+param=damagetype,^slash_style
+param=attack_anim,demon_attack
+param=defend_anim,demon_block
+param=death_anim,demon_death_greater
+param=attack_sound,black_demon_attack
+param=defend_sound,black_demon_hit
+param=death_sound,black_demon_death
+param=demonbane_vulnerable,yes
+
+// A lesser demon, shrunk. It never fights back - it only tries to reach Kharzul.
+[kharzul_spawn]
+name=Cinder spawn
+desc=A smouldering piece of Kharzul, drifting back to him.
+size=1
+resizeh=55
+resizev=55
+walkanim=demon_walk
+readyanim=demon_ready
+op2=Attack
+vislevel=31
+model1=model_2943_npc
+recol1s=11264
+recol1d=32130
+wanderrange=0
+attack=1
+strength=1
+defence=25
+hitpoints=14
+timer=2
+param=npc_forcemulti,^true
+param=attack_anim,demon_attack
+param=defend_anim,demon_block
+param=death_anim,demon_death
+param=attack_sound,demon_attack
+param=defend_sound,demon_hit
+param=death_sound,demon_death
+param=demonbane_vulnerable,yes
