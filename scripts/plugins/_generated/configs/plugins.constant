@@ -5,6 +5,7 @@
 ^plugin_ghost_chest_enabled = 1
 ^plugin_kharzul_enabled = 1
 ^plugin_testkit_enabled = 1
+^plugin_timber_enabled = 1
 ^plugin_wandering_spirit_enabled = 1
 
 // kharzul settings - set in plugins.json under settings.kharzul
@@ -14,3 +15,7 @@
 ^kharzul_ashfall_maxhit = 32
 ^kharzul_cape_drop_rate = 24
 ^kharzul_sigil_drop_rate = 128
+
+// timber settings - set in plugins.json under settings.timber
+^timber_normal_fell_chance = 4
+^timber_windfall_chance = 4

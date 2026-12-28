@@ -1,0 +1,37 @@
+{
+    "overrides": [
+        {
+            "plugin": "timber",
+            "header": "[label,get_logs]",
+            "file": "scripts/skill_woodcutting/scripts/woodcut.rs2",
+            "hash": "5bfcad4105"
+        }
+    ],
+    "patches": [
+        {
+            "plugin": "timber",
+            "type": "dbrow",
+            "name": "maple_tree_table",
+            "remove": [
+                "data=successchance,bronze_axe,8,25",
+                "data=successchance,iron_axe,12,37",
+                "data=successchance,steel_axe,16,50",
+                "data=successchance,black_axe,18,56",
+                "data=successchance,mithril_axe,20,62",
+                "data=successchance,adamant_axe,24,75",
+                "data=successchance,rune_axe,28,87"
+            ],
+            "add": [
+                "data=successchance,bronze_axe,10,31",
+                "data=successchance,iron_axe,15,46",
+                "data=successchance,steel_axe,20,62",
+                "data=successchance,black_axe,22,70",
+                "data=successchance,mithril_axe,25,78",
+                "data=successchance,adamant_axe,30,94",
+                "data=successchance,rune_axe,35,109"
+            ],
+            "source": "timber/configs/maple.patch:4",
+            "file": "scripts/skill_woodcutting/configs/trees.dbrow"
+        }
+    ]
+}

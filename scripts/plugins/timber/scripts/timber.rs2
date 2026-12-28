@@ -1,0 +1,44 @@
+// timber: overrides upstream [label,get_logs] (skill_woodcutting/scripts/woodcut.rs2).
+// Upstream's version is hashed in plugin.json; when Lost City changes it the sync stops, and
+// this has to be re-read against theirs before the hash is updated.
+//
+// Changes from upstream, and nothing else:
+//  - a normal tree falls on 1 in ^timber_normal_fell_chance logs, not always on the first
+//  - when an oak or better falls, 1 in ^timber_windfall_chance leaves one more log
+[label,get_logs](dbrow $data, obj $axe)
+def_int $tree_chance_low;
+def_int $tree_chance_high;
+$tree_chance_low, $tree_chance_high = ~woodcutting_successchance($data, $axe);
+def_int $respawnrate = db_getfield($data, woodcutting_trees:respawnrate, 0);
+def_int $deplete_chance = 8; // 1/8 chance to deplete
+def_boolean $hardwood = true;
+// normal trees: upstream uses a 0 respawn rate to mean "fell at once, respawn in 120-200"
+if ($respawnrate = 0) {
+    $respawnrate = add(120, random(80));
+    $deplete_chance = ^timber_normal_fell_chance;
+    $hardwood = false;
+}
+if (stat_random(woodcutting, $tree_chance_low, $tree_chance_high) = true) {
+    def_namedobj $product = db_getfield($data, woodcutting_trees:product, 0);
+    def_boolean $intercepted = ~leif_intercept_wood($product);
+    if ($intercepted = true) {
+        // Intercept for Miscellania, you don't get the wood.
+    } else {
+        mes("You get some <lowercase(oc_name($product))>.");
+        stat_advance(woodcutting, db_getfield($data, woodcutting_trees:productexp, 0));
+        inv_add(inv, $product, 1);
+    }
+    if (random($deplete_chance) = 0) {
+        // the windfall is never Leif's: Miscellania's maples count toward the kingdom, not the bag
+        if ($hardwood = true & $intercepted = false & random(^timber_windfall_chance) = 0 & inv_freespace(inv) > 0) {
+            mes("The falling tree leaves a log behind.");
+            stat_advance(woodcutting, db_getfield($data, woodcutting_trees:productexp, 0));
+            inv_add(inv, $product, 1);
+        }
+        $respawnrate = ~scale_by_playercount($respawnrate);
+        loc_change(loc_param(next_loc_stage), $respawnrate);
+        anim(null, 0);
+        return;
+    }
+}
+p_oploc(3);

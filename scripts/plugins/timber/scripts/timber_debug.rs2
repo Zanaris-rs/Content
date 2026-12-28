@@ -1,0 +1,11 @@
+// Staff commands for QA and the 04bot scenario. debugprocs only run for staff on a
+// non-production world, so these are inert on a live one.
+
+// ::~timber - what the config patch and the settings resolved to
+[debugproc,timber]
+db_find(woodcutting_trees:tree, mapletree);
+def_dbrow $maple = db_findnext;
+def_int $low;
+def_int $high;
+$low, $high = ~woodcutting_successchance($maple, rune_axe);
+mes("timber maple_rune=<tostring($low)>,<tostring($high)> fell=<tostring(^timber_normal_fell_chance)> windfall=<tostring(^timber_windfall_chance)>");
