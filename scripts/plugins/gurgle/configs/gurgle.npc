@@ -1,0 +1,34 @@
+// The river troll from the fishing random event, grown. 15855 is the colour that event recolours.
+[gurgle]
+name=Gurgle
+desc=A river troll with a sack of stolen fish and a grudge against anglers.
+size=2
+resizeh=210
+resizev=200
+walkanim=troll_walk
+readyanim=troll_ready
+op2=Attack
+vislevel=84
+model1=npc_troll
+recol1s=15855
+recol1d=6604
+wanderrange=3
+maxrange=8
+attackrange=7
+attack=72
+strength=78
+defence=66
+hitpoints=130
+ranged=60
+respawnrate=120
+members=yes
+param=attackrate,5
+param=stabdefence,40
+param=slashdefence,40
+param=crushdefence,25
+param=magicdefence,10
+param=rangedefence,50
+param=damagetype,^crush_style
+param=attack_anim,troll_attack
+param=defend_anim,troll_block
+param=death_anim,troll_death

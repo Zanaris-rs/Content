@@ -1,0 +1,29 @@
+// Every kill feeds Crafting and Prayer: two green dragonhides and dragon bones, as a few green
+// dragons would, from one kill that takes longer and respawns slower than all of them. The table
+// is small; the hides are the point.
+[proc,mossgrave_drops](coord $coord)
+obj_add($coord, dragon_bones, 1, ^lootdrop_duration);
+obj_add($coord, dragonhide_green, 1, ^lootdrop_duration);
+obj_add($coord, dragonhide_green, 1, ^lootdrop_duration);
+
+def_int $scale = ^mossgrave_scale_drop_rate;
+if (random($scale) = 0) {
+    obj_add($coord, bog_scale, 1, ^lootdrop_duration);
+}
+
+~trail_hardcluedrop(48, $coord);
+
+def_int $random = random(32);
+if ($random < 8) {
+    obj_add($coord, dragonhide_green, 1, ^lootdrop_duration);
+} else if ($random < 13) {
+    obj_add($coord, naturerune, ~random_range(10, 20), ^lootdrop_duration);
+} else if ($random < 17) {
+    obj_add($coord, lawrune, ~random_range(5, 10), ^lootdrop_duration);
+} else if ($random < 23) {
+    obj_add($coord, coins, ~random_range(400, 1500), ^lootdrop_duration);
+} else if ($random < 25) {
+    obj_add($coord, mithril_kiteshield, 1, ^lootdrop_duration);
+} else if ($random = 25) {
+    obj_add($coord, adamant_full_helm, 1, ^lootdrop_duration);
+}

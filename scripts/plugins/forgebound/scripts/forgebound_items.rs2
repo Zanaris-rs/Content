@@ -1,0 +1,32 @@
+// The core and two steel bars become gauntlets, with a hammer and Smithing 60. Shape it from
+// the core's own option, or use the hammer on it.
+[opheld1,forgebound_core] @forgebound_shape;
+
+[opheldu,forgebound_core]
+if (last_useitem = hammer | last_useitem = steel_bar) {
+    @forgebound_shape;
+}
+~displaymessage(^dm_default);
+
+[label,forgebound_shape]
+if (inv_total(inv, hammer) < 1) {
+    mes("You need a hammer to work the core.");
+    return;
+}
+if (inv_total(inv, steel_bar) < 2) {
+    mes("You need two steel bars to rivet to the core.");
+    return;
+}
+if (stat(smithing) < 60) {
+    mes("You need a Smithing level of 60 to shape the core.");
+    return;
+}
+anim(human_smithing, 0);
+sound_synth(anvil_4, 1, 0);
+inv_del(inv, forgebound_core, 1);
+inv_del(inv, steel_bar, 2);
+inv_add(inv, forgebound_gauntlets, 1);
+stat_advance(smithing, 1500);
+mes("You hammer the core flat and rivet it into a pair of gauntlets.");
+
+[opheld2,forgebound_gauntlets] @levelrequire_defence(40, last_slot);

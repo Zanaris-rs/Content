@@ -1,0 +1,162 @@
+// Mossgrave, the bog wyrm.
+//   bite       - adjacent only, as any dragon (upstream's dragon_melee)
+//   dragonfire - upstream's dragon_fire: an anti-dragon shield, Protect from Magic or an
+//                antifire potion turns it down, exactly as for a green dragon
+//   miasma     - marks the tile each nearby player stands on; three ticks later the bog
+//                belches, hurting and poisoning whoever is still there. Move and it misses.
+// At ^mossgrave_enrage_percent she hatches two wyrmlings, once, and favours the miasma after.
+
+[ai_spawn,mossgrave]
+%mossgrave_phase = 0;
+%mossgrave_next = 0;
+
+[ai_queue1,mossgrave] ~npc_default_retaliate_ap;
+
+[ai_queue2,mossgrave]
+~npc_default_damage(last_int);
+if (npc_stat(hitpoints) > 0 & %mossgrave_phase = 0) {
+    def_int $percent = ^mossgrave_enrage_percent;
+    if (npc_stat(hitpoints) <= scale($percent, 100, npc_basestat(hitpoints))) {
+        ~mossgrave_enrage;
+    }
+}
+
+[ai_applayer2,mossgrave]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+if (npc_range(coord) > 1) {
+    ~mossgrave_ranged_attack;
+}
+npc_sethuntmode(mossgrave_melee);
+npc_setmode(opplayer2);
+
+[ai_opplayer2,mossgrave]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+~mossgrave_attack;
+npc_sethuntmode(mossgrave);
+
+[proc,mossgrave_attack]
+def_int $attack = %mossgrave_next;
+%mossgrave_next = 0;
+if ($attack = 0) {
+    def_int $roll = random(100);
+    if (%mossgrave_phase = 0) {
+        // 60 bite, 25 dragonfire, 15 miasma
+        $attack = 1;
+        if ($roll >= 85) {
+            $attack = 3;
+        } else if ($roll >= 60) {
+            $attack = 2;
+        }
+    } else {
+        // 45 bite, 25 dragonfire, 30 miasma
+        $attack = 1;
+        if ($roll >= 70) {
+            $attack = 3;
+        } else if ($roll >= 45) {
+            $attack = 2;
+        }
+    }
+}
+if ($attack = 2) {
+    ~dragon_fire;
+} else if ($attack = 3) {
+    ~mossgrave_miasma;
+} else {
+    ~dragon_melee;
+}
+
+[proc,mossgrave_ranged_attack]
+def_int $attack = %mossgrave_next;
+%mossgrave_next = 0;
+if ($attack = 3 | ($attack ! 2 & random(2) = 0)) {
+    ~mossgrave_miasma;
+} else {
+    ~dragon_fire;
+}
+
+[proc,mossgrave_miasma]
+npc_anim(dragon_firebreath_middle_attack, 0);
+spotanim_npc(acidbreath_attack, 92, 0);
+huntall(npc_coord, 10, ^vis_lineofsight);
+while (huntnext = true) {
+    spotanim_map(smokepuff, coord, 0, 0);
+    mes("The bog bubbles and heaves beneath your feet...");
+    queue*(mossgrave_miasma_land, 3)(coord);
+    ~npc_set_attack_vars;
+}
+%npc_action_delay = add(map_clock, npc_param(attackrate));
+
+// Runs on the player, three ticks after the warning. $target is where they stood then.
+[queue,mossgrave_miasma_land](coord $target)
+spotanim_map(smokepuff_large, $target, 0, 0);
+if (coord ! $target) {
+    mes("You step clear as the bog belches a cloud of miasma.");
+    return;
+}
+def_int $maxhit = ^mossgrave_miasma_maxhit;
+def_int $poison = ^mossgrave_miasma_poison;
+mes("A cloud of foul miasma engulfs you!");
+queue(damage_player, 0, randominc($maxhit));
+if ($poison > 0) {
+    queue(poison_player, 0, $poison);
+}
+
+[proc,mossgrave_enrage]
+%mossgrave_phase = 1;
+spotanim_npc(smokepuff_huge, 92, 0);
+huntall(npc_coord, 12, ^vis_off);
+while (huntnext = true) {
+    mes("Mossgrave shrieks, and two eggs in the mud crack open!");
+}
+.npc_add(map_findsquare(npc_coord, 3, 6, ^map_findsquare_lineofwalk), mossgrave_wyrmling, 500);
+.npc_add(map_findsquare(npc_coord, 3, 6, ^map_findsquare_lineofwalk), mossgrave_wyrmling, 500);
+
+[ai_queue3,mossgrave]
+gosub(npc_death);
+def_coord $coord = npc_coord;
+
+// her wyrmlings do not outlive her
+npc_huntall($coord, 16, ^vis_off);
+while (.npc_findnext = true) {
+    if (.npc_type = mossgrave_wyrmling) {
+        .npc_del;
+    }
+}
+
+if (npc_findhero = ^false) {
+    return;
+}
+if (finduid(uid) = true) {
+    queue(mossgrave_kill, 0, 0);
+}
+~mossgrave_drops($coord);
+
+[queue,mossgrave_kill]
+%mossgrave_kills = add(%mossgrave_kills, 1);
+mes("Your Mossgrave kill count is: <tostring(%mossgrave_kills)>.");
+
+// Wyrmlings are plain melee npcs. Their death drops baby dragon bones from death_drop.
+[ai_queue3,mossgrave_wyrmling]
+gosub(npc_death);
+if (npc_findhero = ^false) {
+    return;
+}
+obj_add(npc_coord, npc_param(death_drop), 1, ^lootdrop_duration);

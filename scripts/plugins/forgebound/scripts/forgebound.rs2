@@ -1,0 +1,71 @@
+// The Forgebound. A slow, heavy crush melee, and one swing in four its seams glow: everyone
+// beside it is warned, and three ticks later the heat bursts out over whoever stayed.
+// Stab and slash barely mark it; crush and magic are the way in.
+
+[ai_spawn,forgebound]
+%forgebound_next = 0;
+
+[ai_opplayer2,forgebound]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+def_int $attack = %forgebound_next;
+%forgebound_next = 0;
+if ($attack = 0) {
+    $attack = 1;
+    if (random(4) = 0) {
+        $attack = 2;
+    }
+}
+if ($attack = 2) {
+    ~forgebound_burst;
+    return;
+}
+anim(%com_defendanim, 0);
+npc_anim(npc_param(attack_anim), 0);
+sound_synth(npc_param(attack_sound), 1, 0);
+~npc_meleeattack;
+
+[proc,forgebound_burst]
+npc_anim(npc_param(defend_anim), 0);
+def_coord $centre = movecoord(npc_coord, 1, 0, 1);
+spotanim_map(smokepuff_large, $centre, 0, 0);
+huntall($centre, 3, ^vis_off);
+while (huntnext = true) {
+    mes("The Forgebound's seams glow white-hot!");
+    queue*(forgebound_burst_land, 3)($centre);
+    ~npc_set_attack_vars;
+}
+%npc_action_delay = add(map_clock, 6);
+
+[queue,forgebound_burst_land](coord $centre)
+spotanim_map(smokepuff_huge, $centre, 0, 0);
+if (distance(coord, $centre) > 2) {
+    mes("You feel the heat wash past you.");
+    return;
+}
+def_int $maxhit = ^forgebound_burst_maxhit;
+mes("A blast of heat from the Forgebound sears you!");
+queue(damage_player, 0, randominc($maxhit));
+
+[ai_queue3,forgebound]
+gosub(npc_death);
+def_coord $coord = npc_coord;
+if (npc_findhero = ^false) {
+    return;
+}
+if (finduid(uid) = true) {
+    queue(forgebound_kill, 0, 0);
+}
+~forgebound_drops($coord);
+
+[queue,forgebound_kill]
+%forgebound_kills = add(%forgebound_kills, 1);
+mes("Your Forgebound kill count is: <tostring(%forgebound_kills)>.");

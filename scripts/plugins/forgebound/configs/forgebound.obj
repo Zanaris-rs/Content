@@ -1,0 +1,45 @@
+// Iron ore, glowing. 11488 and 11627 are the ore colours iron ore swaps.
+[forgebound_core]
+name=Forgebound core
+desc=Still warm. A smith with a hammer and two steel bars could shape it.
+cost=1200
+members=yes
+model=inv_ore
+recol1s=11488
+recol1d=20804
+recol2s=11627
+recol2d=20804
+2dxof=1
+2dyof=15
+2dzoom=1400
+2dyan=1576
+2dxan=368
+iop1=Shape
+weight=3lb
+
+// Below the Family Crest steel gauntlets on every stat, and no attack or strength at all: armour
+// for someone who wants to be hit less, not to hit harder.
+[forgebound_gauntlets]
+name=Forgebound gauntlets
+desc=Riveted plates from a golem's hide. They never quite cool.
+cost=5000
+members=yes
+model=inv_gloves
+recol1s=9473
+recol1d=20804
+2dxof=8
+2dyof=-8
+2dzoom=930
+2dyan=828
+2dxan=420
+iop2=Wear
+wearpos=hands
+manwear=man_hands_gloves,0
+womanwear=woman_hands_gloves,0
+category=armour_hands
+weight=2lb
+param=stabdefence,6
+param=slashdefence,6
+param=crushdefence,6
+param=rangedefence,3
+param=magicattack,-2

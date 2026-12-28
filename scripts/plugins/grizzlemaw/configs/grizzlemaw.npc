@@ -1,0 +1,70 @@
+// The bear model, larger and greyed. 12517 is the fur colour the dark bear swaps, so it is known
+// to cover the coat. Free to play: she sits in the woods west of Lumbridge.
+//
+// She and her cubs are force-multi: a cub's mother has to be able to join a fight with it, which
+// a single-combat area would refuse.
+[grizzlemaw]
+name=Grizzlemaw
+desc=An old she-bear, grey at the muzzle and in no mood for visitors.
+size=3
+resizeh=170
+resizev=170
+walkanim=bear_walk
+readyanim=bear_ready
+op2=Attack
+vislevel=52
+model1=model_2966_npc
+recol1s=12517
+recol1d=14729
+category=bear
+wanderrange=4
+maxrange=8
+attack=40
+strength=46
+defence=38
+hitpoints=90
+respawnrate=120
+param=npc_forcemulti,^true
+param=attackrate,5
+param=stabdefence,20
+param=slashdefence,25
+param=crushdefence,30
+param=magicdefence,10
+param=rangedefence,20
+param=damagetype,^slash_style
+param=attack_anim,bear_attack
+param=defend_anim,bear_block
+param=death_anim,bear_death
+param=attack_sound,bear_attack
+param=defend_sound,bear_hit
+param=death_sound,bear_death
+
+// Her cubs: weak, and their mother comes when one is hurt.
+[grizzlemaw_cub]
+name=Bear cub
+desc=Small, round, and its mother is never far away.
+size=1
+resizeh=70
+resizev=70
+walkanim=bear_walk
+readyanim=bear_ready
+op2=Attack
+vislevel=9
+model1=model_2966_npc
+recol1s=12517
+recol1d=14729
+category=bear
+wanderrange=4
+attack=7
+strength=8
+defence=8
+hitpoints=14
+respawnrate=60
+param=npc_forcemulti,^true
+param=damagetype,^slash_style
+param=attack_anim,bear_attack
+param=defend_anim,bear_block
+param=death_anim,bear_death
+param=attack_sound,bear_attack
+param=defend_sound,bear_hit
+param=death_sound,bear_death

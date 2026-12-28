@@ -1,0 +1,5 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+npc auto gurgle
+obj auto river_troll_hood
+obj auto cert_river_troll_hood
+varp auto gurgle_kills

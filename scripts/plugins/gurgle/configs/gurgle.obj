@@ -1,0 +1,31 @@
+// A coif, recoloured troll-green. About a leather cowl's worth of armour, and a point of prayer.
+[river_troll_hood]
+name=River troll hood
+desc=Smells of river weed. Gurgle wore it, until he didn't.
+cost=2000
+members=yes
+model=inv_coif
+recol1s=11630
+recol1d=7558
+2dxof=3
+2dyof=-5
+2dzoom=610
+2dyan=300
+2dxan=108
+iop2=Wear
+wearpos=hat
+wearpos2=head
+manwear=man_head_coif,0
+womanwear=woman_head_coif,0
+manhead=chat_male_model_32
+womanhead=chat_female_model_90
+manhead2=chat_male_head_bald
+womanhead2=chat_female_head_bald
+category=armour_helmet
+weight=1lb
+param=stabdefence,4
+param=slashdefence,5
+param=crushdefence,6
+param=magicdefence,2
+param=rangedefence,4
+param=prayerbonus,1

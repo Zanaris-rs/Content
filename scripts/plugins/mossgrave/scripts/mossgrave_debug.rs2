@@ -1,0 +1,18 @@
+// Staff commands for QA and the 04bot scenario. Inert on a production world.
+
+// ::~mossgrave - the nearest Mossgrave's state, and your kill count
+[debugproc,mossgrave]
+if (npc_find(coord, mossgrave, 30, ^vis_off) = false) {
+    mes("mossgrave: none within 30 tiles. kills=<tostring(%mossgrave_kills)>");
+    return;
+}
+mes("mossgrave hp=<tostring(npc_stat(hitpoints))>/<tostring(npc_basestat(hitpoints))> phase=<tostring(%mossgrave_phase)> next=<tostring(%mossgrave_next)> kills=<tostring(%mossgrave_kills)> you=<tostring(stat(hitpoints))> at=<tostring(coordx(npc_coord))>,<tostring(coordz(npc_coord))>");
+
+// ::~mossgrave_next 1|2|3 - force her next attack: bite, dragonfire, miasma
+[debugproc,mossgrave_next](int $attack)
+if (npc_find(coord, mossgrave, 30, ^vis_off) = false) {
+    mes("mossgrave_next: none within 30 tiles");
+    return;
+}
+%mossgrave_next = $attack;
+mes("mossgrave_next=<tostring($attack)>");

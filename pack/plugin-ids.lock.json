@@ -12,7 +12,21 @@
             "cert_dragon_scimitar": 20001,
             "ashen_cape": 20003,
             "cert_ashen_cape": 20004,
-            "ashen_sigil": 20005
+            "ashen_sigil": 20005,
+            "forgebound_core": 20006,
+            "cert_forgebound_core": 20007,
+            "forgebound_gauntlets": 20008,
+            "cert_forgebound_gauntlets": 20009,
+            "grizzled_pelt": 20010,
+            "cert_grizzled_pelt": 20011,
+            "grizzled_cape": 20012,
+            "cert_grizzled_cape": 20013,
+            "river_troll_hood": 20014,
+            "cert_river_troll_hood": 20015,
+            "bog_scale": 20016,
+            "cert_bog_scale": 20017,
+            "bogscale_body": 20018,
+            "cert_bogscale_body": 20019
         },
         "loc": {
             "ghost_chest_closed": 12000,
@@ -21,10 +35,20 @@
         "npc": {
             "wandering_spirit": 1792,
             "kharzul": 1794,
-            "kharzul_spawn": 1795
+            "kharzul_spawn": 1795,
+            "forgebound": 1796,
+            "grizzlemaw": 1797,
+            "grizzlemaw_cub": 1798,
+            "gurgle": 1799,
+            "mossgrave": 1800,
+            "mossgrave_wyrmling": 1801
         },
         "varp": {
-            "kharzul_kills": 1200
+            "kharzul_kills": 1200,
+            "forgebound_kills": 1201,
+            "grizzlemaw_kills": 1202,
+            "gurgle_kills": 1203,
+            "mossgrave_kills": 1204
         }
     },
     "tombstoned": {

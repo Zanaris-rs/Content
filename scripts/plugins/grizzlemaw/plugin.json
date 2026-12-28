@@ -1,0 +1,18 @@
+{
+    "name": "grizzlemaw",
+    "version": "1.0.0",
+    "description": "Grizzlemaw, an old she-bear in the woods west of Lumbridge, with two cubs she will defend. A first boss for low levels: a telegraphed maul you can step away from, bear meat and big bones every kill, and a rare pelt to stitch into a cape.",
+    "revision": 289,
+    "api": "^1.1",
+    "tier": "content",
+    "license": "MIT",
+    "settings": {
+        "maul_maxhit": { "type": "int", "default": 12, "min": 0, "max": 99, "description": "Max hit of the maul, on anyone still beside her when it lands." },
+        "pelt_drop_rate": { "type": "int", "default": 12, "min": 1, "description": "1 in this many kills drops a grizzled pelt." }
+    },
+    "spawns": [
+        { "npc": "grizzlemaw", "coord": "0_49_50_32_31" },
+        { "npc": "grizzlemaw_cub", "coord": "0_49_50_27_28" },
+        { "npc": "grizzlemaw_cub", "coord": "0_49_50_36_33" }
+    ]
+}

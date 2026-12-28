@@ -1,0 +1,18 @@
+// Staff commands for QA and the 04bot scenario. Inert on a production world.
+
+// ::~gurgle - the nearest Gurgle's state, and your kill count
+[debugproc,gurgle]
+if (npc_find(coord, gurgle, 30, ^vis_off) = false) {
+    mes("gurgle: none within 30 tiles. kills=<tostring(%gurgle_kills)>");
+    return;
+}
+mes("gurgle hp=<tostring(npc_stat(hitpoints))>/<tostring(npc_basestat(hitpoints))> next=<tostring(%gurgle_next)> kills=<tostring(%gurgle_kills)> you=<tostring(stat(hitpoints))> at=<tostring(coordx(npc_coord))>,<tostring(coordz(npc_coord))>");
+
+// ::~gurgle_next 1|2|3 - force his next attack: club, snatch, stone
+[debugproc,gurgle_next](int $attack)
+if (npc_find(coord, gurgle, 30, ^vis_off) = false) {
+    mes("gurgle_next: none within 30 tiles");
+    return;
+}
+%gurgle_next = $attack;
+mes("gurgle_next=<tostring($attack)>");

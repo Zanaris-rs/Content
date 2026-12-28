@@ -1,0 +1,8 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+npc auto mossgrave
+npc auto mossgrave_wyrmling
+obj auto bog_scale
+obj auto cert_bog_scale
+obj auto bogscale_body
+obj auto cert_bogscale_body
+varp auto mossgrave_kills

@@ -1,0 +1,24 @@
+// A bog scale and a green dragonhide body become a bogscale body, with a needle, a thread and
+// Crafting 63. Use the scale on the body or the body on the scale.
+[opheldu,bog_scale]
+if (last_useitem ! dragonhide_body) {
+    ~displaymessage(^dm_default);
+    return;
+}
+if (inv_total(inv, needle) < 1 | inv_total(inv, thread) < 1) {
+    mes("You need a needle and some thread to stitch the scale on.");
+    return;
+}
+if (stat(crafting) < 63) {
+    mes("You need a Crafting level of 63 to work a bog scale.");
+    return;
+}
+anim(human_leather_crafting, 0);
+inv_del(inv, bog_scale, 1);
+inv_del(inv, dragonhide_body, 1);
+inv_del(inv, thread, 1);
+inv_add(inv, bogscale_body, 1);
+stat_advance(crafting, 1200);
+mes("You stitch the scale over the dragonhide.");
+
+[opheld2,bogscale_body] @levelrequire_dragon_slayer_quest_ranged_and_defence(40, 40, last_slot);

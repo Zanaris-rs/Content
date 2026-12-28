@@ -1,0 +1,19 @@
+// As Kharzul's: hunts on sight in the Wilderness and approaches in ap mode, so she can breathe
+// fire before she reaches melee.
+[mossgrave]
+type=player
+check_vis=lineofsight
+check_nottoostrong=off
+check_notbusy=off
+check_afk=off
+find_keephunting=on
+find_newmode=applayer2
+
+[mossgrave_melee]
+type=player
+check_vis=lineofsight
+check_nottoostrong=off
+check_notbusy=off
+check_afk=off
+find_keephunting=off
+find_newmode=opplayer2

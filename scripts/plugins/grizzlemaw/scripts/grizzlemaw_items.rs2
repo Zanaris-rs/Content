@@ -1,0 +1,24 @@
+// The pelt becomes a cape with a needle and thread. Use either on the pelt: the needle and the
+// thread already have uses in core crafting, so used the other way round they say so instead.
+[opheldu,grizzled_pelt]
+if (last_useitem ! needle & last_useitem ! thread) {
+    ~displaymessage(^dm_default);
+    return;
+}
+if (inv_total(inv, needle) < 1 | inv_total(inv, thread) < 1) {
+    mes("You need a needle and some thread to stitch the pelt.");
+    return;
+}
+if (stat(crafting) < 28) {
+    mes("You need a Crafting level of 28 to make anything of this pelt.");
+    return;
+}
+anim(human_leather_crafting, 0);
+inv_del(inv, grizzled_pelt, 1);
+inv_del(inv, thread, 1);
+inv_add(inv, grizzled_cape, 1);
+stat_advance(crafting, 900);
+mes("You stitch the pelt into a cape.");
+
+[opheld1,grizzled_pelt]
+mes("Thick grey fur. A needle and some thread would make something of it.");

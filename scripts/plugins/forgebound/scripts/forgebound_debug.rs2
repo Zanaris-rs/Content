@@ -1,0 +1,18 @@
+// Staff commands for QA and the 04bot scenario. Inert on a production world.
+
+// ::~forgebound - the nearest Forgebound's state, and your kill count
+[debugproc,forgebound]
+if (npc_find(coord, forgebound, 30, ^vis_off) = false) {
+    mes("forgebound: none within 30 tiles. kills=<tostring(%forgebound_kills)>");
+    return;
+}
+mes("forgebound hp=<tostring(npc_stat(hitpoints))>/<tostring(npc_basestat(hitpoints))> next=<tostring(%forgebound_next)> kills=<tostring(%forgebound_kills)> you=<tostring(stat(hitpoints))> at=<tostring(coordx(npc_coord))>,<tostring(coordz(npc_coord))>");
+
+// ::~forgebound_next 1|2 - force its next attack: slam, heat burst
+[debugproc,forgebound_next](int $attack)
+if (npc_find(coord, forgebound, 30, ^vis_off) = false) {
+    mes("forgebound_next: none within 30 tiles");
+    return;
+}
+%forgebound_next = $attack;
+mes("forgebound_next=<tostring($attack)>");
