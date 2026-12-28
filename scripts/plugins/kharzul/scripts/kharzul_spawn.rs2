@@ -1,0 +1,26 @@
+// Cinder spawn: released when Kharzul enrages. It never fights back. Every two ticks it steps
+// towards him, and if it gets close it is absorbed and heals him. Kill it first.
+
+[ai_queue1,kharzul_spawn]
+// no retaliation - it only wants to get home
+
+[ai_timer,kharzul_spawn]
+if (.npc_find(npc_coord, kharzul, 3, ^vis_off) = true) {
+    def_int $heal = ^kharzul_spawn_heal;
+    .npc_queue(6, $heal, 0);
+    huntall(npc_coord, 12, ^vis_off);
+    while (huntnext = true) {
+        mes("A cinder spawn is drawn back into Kharzul, and his wounds close.");
+    }
+    npc_del;
+    return;
+}
+if (.npc_find(npc_coord, kharzul, 20, ^vis_off) = true) {
+    npc_walk(.npc_coord);
+    return;
+}
+// he is gone; so is it
+npc_del;
+
+[ai_queue3,kharzul_spawn]
+gosub(npc_death);

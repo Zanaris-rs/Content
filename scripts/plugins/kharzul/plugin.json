@@ -1,0 +1,20 @@
+{
+    "name": "kharzul",
+    "version": "1.0.0",
+    "description": "Kharzul, the Ash Fiend: a two-phase demon boss in the Demonic Ruins, with a telegraphed ash fall, a prayer-checked fire volley and cinder spawn that heal him if left alone.",
+    "revision": 289,
+    "api": "^1.0",
+    "tier": "content",
+    "license": "MIT",
+    "settings": {
+        "enrage_percent": { "type": "int", "default": 50, "min": 1, "max": 99, "description": "Kharzul enrages, and his cinders break loose, at or below this share of his hitpoints." },
+        "spawn_heal": { "type": "int", "default": 25, "min": 0, "max": 280, "description": "Hitpoints a cinder spawn restores if it reaches him." },
+        "volley_maxhit": { "type": "int", "default": 28, "min": 0, "max": 99, "description": "Fire volley max hit. Protect from Magic blocks it." },
+        "ashfall_maxhit": { "type": "int", "default": 32, "min": 0, "max": 99, "description": "Ash fall max hit, on anyone still standing on the marked tile." },
+        "cape_drop_rate": { "type": "int", "default": 24, "min": 1, "description": "1 in this many kills drops the ashen cape." },
+        "sigil_drop_rate": { "type": "int", "default": 128, "min": 1, "description": "1 in this many greater or black demon kills drops an ashen sigil." }
+    },
+    "spawns": [
+        { "npc": "kharzul", "coord": "0_51_60_38_40" }
+    ]
+}

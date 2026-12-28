@@ -25,7 +25,8 @@ and other configs in `configs`, which allows exactly the one extra nesting level
 
 ## plugin.json
 
-Every plugin declares itself. Missing or invalid manifests fail verification.
+Every plugin declares itself. Missing or invalid manifests fail verification. The full field list,
+including `api`, `settings` and `spawns`, is in [`engine/PLUGIN_API.md`](https://github.com/Zanaris-rs/Engine-TS/blob/289-plugin/PLUGIN_API.md).
 
 ```json
 {
@@ -33,6 +34,7 @@ Every plugin declares itself. Missing or invalid manifests fail verification.
     "version": "1.0.0",
     "description": "The dragon scimitar, absent from the 289 cache.",
     "revision": 289,
+    "api": "^1.0",
     "license": "MIT",
     "requires": { "some_other_plugin": ">=1.2.0" },
     "assets": [
@@ -173,8 +175,18 @@ mes("...");
 ```
 
 and the generated dispatcher fans core's single call out to whichever plugins implement it, guarded
-by the flag. Hooks available: `login`, `logout`. Add more in `tools/plugins/GenerateContent.ts`
-along with the matching core seam.
+by the flag. Hooks available: `login`, `logout`, `npc_death`. The list lives in
+`CONTENT_HOOKS` in `engine/src/plugins/ApiVersion.ts`. A new hook needs a core seam and a minor
+API version bump.
+
+**Settings.** A setting declared in `plugin.json` is compiled in as a constant beside the flag:
+
+```
+^kharzul_cape_drop_rate = 24
+```
+
+The operator overrides it under `settings` in `engine/data/config/plugins.json`. Like the flag,
+a change takes a resync and a repack.
 
 > The login dispatcher is called **above** the tutorial branch, not at the end of the trigger.
 > That branch ends in `@start_tutorial`, which is a tail jump rather than a call, so anything after
@@ -302,5 +314,8 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
 | `dragon_scimitar` | obj + inventory/worn models + `iop2` wield + level gate | obj 20000-20001, model 20000-20001 |
 | `barrows_karil` | npc + model, reusing existing 289 seqs | npc 1792, model 20002 |
 | `ghost_chest` | loc + two-state `oploc`/`loc_change` + centrepiece model naming | loc 20000-20001, model 20003-20004 |
+| `kharzul` | a boss: declared spawn, settings, the `npc_death` hook, phases, minions, varn state, a perm varp | npc 1794-1795, obj 20003-20005, varp 1200 |
+| `testkit` | debug commands for bots and QA: `~tp`, `~invcount`, `~npchurt`, `~heal` | none |
 
 Spawn them with `::give dragon_scimitar 1`, `::~npc barrows_karil`, `::~loc ghost_chest_closed`.
+Kharzul stands in the Demonic Ruins on his own, or `::~kharzul_summon` puts one beside you.

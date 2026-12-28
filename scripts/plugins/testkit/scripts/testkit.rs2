@@ -17,3 +17,21 @@ mes("runemysteries=<tostring(%runemysteries)>");
 
 [debugproc,invcount](namedobj $obj)
 mes("count=<tostring(inv_total(inv, $obj))>");
+
+// Damage the nearest npc of a type as if you had hit it: its own damage, phase and death scripts
+// run, and you are credited with the kill. For testing what happens at a hitpoint threshold
+// without fighting your way there.
+[debugproc,npchurt](npc $type, int $amount)
+if (npc_find(coord, $type, 30, ^vis_off) = false) {
+    mes("npchurt: no <nc_name($type)> within 30 tiles");
+    return;
+}
+npc_heropoints($amount);
+npc_queue(2, $amount, 0);
+mes("npchurt ok");
+
+// Restore hitpoints and prayer, so a long boss scenario does not end in a death.
+[debugproc,heal]
+stat_heal(hitpoints, 0, 100);
+stat_heal(prayer, 0, 100);
+mes("heal ok");

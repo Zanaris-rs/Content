@@ -1,0 +1,23 @@
+// Like the King Black Dragon's: keeps hunting, and approaches in ap mode so he can attack at range.
+// No check_notcombat lines: the engine's hunt only knows map multiway areas, not npc_forcemulti, so
+// with them he would refuse a player who was fighting anything else - wrong for a group boss.
+[kharzul]
+type=player
+check_vis=lineofsight
+check_nottoostrong=off
+check_notbusy=off
+check_afk=off
+find_keephunting=on
+find_newmode=applayer2
+
+// While he closes to melee. find_keephunting=on above re-targets every tick in applayer2, which
+// would undo npc_setmode(opplayer2) before he swung - so he swaps to this while in melee and back
+// after each swing, as the King Black Dragon does with aggressive_melee.
+[kharzul_melee]
+type=player
+check_vis=lineofsight
+check_nottoostrong=off
+check_notbusy=off
+check_afk=off
+find_keephunting=off
+find_newmode=opplayer2
