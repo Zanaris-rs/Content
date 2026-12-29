@@ -322,6 +322,11 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
   otherwise a hard build failure. This is also why upstream's own packs are frozen.
 - **Rigged imports animate wrongly** unless the asset declares its `rig` - see above. Unrigged
   models (inventory icons, static scenery) are unaffected.
+- **`recol` values are 15-bit RGB, not the model's colours.** A model stores 16-bit HSL face
+  colours, and the packer runs every `recolNs`/`recolNd` through `rgb15toHsl16` first. Writing a
+  model's own HSL value as `recol1s` matches nothing and the recolour silently does nothing. Find
+  the RGB15 value that converts to the face colour you want (the river troll hood's HSL 8741 is
+  RGB15 14724).
 - **Centrepiece loc models use the bare name.** `LocConfig.ts` looks a centrepiece model up under
   the exact config name and the shape-suffix loop explicitly *skips* `_8`. Importing a `_8`-suffixed
   file from a later revision and keeping that name fails with `Failed to find suitable loc models` —

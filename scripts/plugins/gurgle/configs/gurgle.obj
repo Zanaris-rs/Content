@@ -6,8 +6,10 @@ cost=2000
 members=yes
 // a hood from the 377 revision, relabelled onto 289's rigs (plugin.json "rig"), dyed river-weed green
 model=plugin_river_troll_hood
-recol1s=8741
-recol1d=23077
+// recol values are 15-bit RGB, which the packer turns into the model's HSL: 14724 is the hood's
+// only colour (HSL 8741, tan) and 4549 is HSL 23077, the same shade turned green
+recol1s=14724
+recol1d=4549
 2dzoom=730
 2dyan=2036
 iop2=Wear
