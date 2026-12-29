@@ -20,7 +20,8 @@
             "plugin_gull_isle_souwester": 20015,
             "plugin_gull_isle_souwester_manwear": 20016,
             "plugin_gull_isle_souwester_womanwear": 20017,
-            "plugin_gull_isle_souwester_head": 20018
+            "plugin_gull_isle_souwester_head": 20018,
+            "plugin_hot_forge_billet": 20019
         },
         "obj": {
             "dragon_scimitar": 20000,
@@ -42,13 +43,32 @@
             "cert_bog_scale": 20017,
             "bogscale_body": 20018,
             "cert_bogscale_body": 20019,
-            "gull_isle_souwester": 20020
+            "gull_isle_souwester": 20020,
+            "hot_forge_billet_bronze_glowing": 20021,
+            "hot_forge_billet_bronze_dull": 20022,
+            "hot_forge_billet_bronze_cold": 20023,
+            "hot_forge_billet_iron_glowing": 20024,
+            "hot_forge_billet_iron_dull": 20025,
+            "hot_forge_billet_iron_cold": 20026,
+            "hot_forge_billet_steel_glowing": 20027,
+            "hot_forge_billet_steel_dull": 20028,
+            "hot_forge_billet_steel_cold": 20029,
+            "hot_forge_billet_mithril_glowing": 20030,
+            "hot_forge_billet_mithril_dull": 20031,
+            "hot_forge_billet_mithril_cold": 20032,
+            "hot_forge_billet_adamant_glowing": 20033,
+            "hot_forge_billet_adamant_dull": 20034,
+            "hot_forge_billet_adamant_cold": 20035,
+            "hot_forge_billet_rune_glowing": 20036,
+            "hot_forge_billet_rune_dull": 20037,
+            "hot_forge_billet_rune_cold": 20038
         },
         "loc": {
             "ghost_chest_closed": 12000,
             "ghost_chest_open": 12001,
             "gull_isle_rowboat": 12002,
-            "gull_isle_rowboat_back": 12003
+            "gull_isle_rowboat_back": 12003,
+            "hot_forge_forge": 12004
         },
         "npc": {
             "wandering_spirit": 1792,
@@ -66,7 +86,22 @@
             "forgebound_kills": 1201,
             "grizzlemaw_kills": 1202,
             "gurgle_kills": 1203,
-            "mossgrave_kills": 1204
+            "mossgrave_kills": 1204,
+            "hot_forge_units": 1205,
+            "hot_forge_metal": 1206,
+            "hot_forge_heated_at": 1207,
+            "hot_forge_beat": 1208,
+            "hot_forge_product": 1209,
+            "hot_forge_strikes": 1210,
+            "hot_forge_clean": 1211,
+            "hot_forge_anvil": 1212,
+            "hot_forge_choosing": 1213,
+            "hot_forge_offcut_bronze": 1214,
+            "hot_forge_offcut_iron": 1215,
+            "hot_forge_offcut_steel": 1216,
+            "hot_forge_offcut_mithril": 1217,
+            "hot_forge_offcut_adamant": 1218,
+            "hot_forge_offcut_rune": 1219
         },
         "map": {
             "m100_100": 4000,

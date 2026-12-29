@@ -1,0 +1,309 @@
+// One billet per metal and heat, all one model (engine/tools/plugins/examples/Billet.ts), recoloured:
+// recol1 is the body, recol2 the ends. Orange with yellow-white ends while it glows, red with
+// brighter ends as it cools, and the metal's own colour once cold.
+
+[hot_forge_billet_bronze_glowing]
+name=Glowing bronze billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_bronze_dull]
+name=Cooling bronze billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_bronze_cold]
+name=Bronze billet
+desc=Cold bronze, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=8354
+recol2s=9513
+recol2d=8354
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_iron_glowing]
+name=Glowing iron billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_iron_dull]
+name=Cooling iron billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_iron_cold]
+name=Iron billet
+desc=Cold iron, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=8456
+recol2s=9513
+recol2d=8456
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_steel_glowing]
+name=Glowing steel billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_steel_dull]
+name=Cooling steel billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_steel_cold]
+name=Steel billet
+desc=Cold steel, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=15855
+recol2s=9513
+recol2d=15855
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_mithril_glowing]
+name=Glowing mithril billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_mithril_dull]
+name=Cooling mithril billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_mithril_cold]
+name=Mithril billet
+desc=Cold mithril, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=6346
+recol2s=9513
+recol2d=6346
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_adamant_glowing]
+name=Glowing adamant billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_adamant_dull]
+name=Cooling adamant billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_adamant_cold]
+name=Adamant billet
+desc=Cold adamant, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=6438
+recol2s=9513
+recol2d=6438
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_rune_glowing]
+name=Glowing rune billet
+desc=It's glowing. Use it on the anvil, on the beat, while it's bright.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=32454
+recol2s=9513
+recol2d=32586
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_rune_dull]
+name=Cooling rune billet
+desc=It's dulling to red. Strikes now will be rough; it needs the forge soon.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=22690
+recol2s=9513
+recol2d=28996
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet
+
+[hot_forge_billet_rune_cold]
+name=Rune billet
+desc=Cold rune, ready for the forge. Break it up to get whole bars back.
+model=plugin_hot_forge_billet
+recol1s=11488
+recol1d=6476
+recol2s=9513
+recol2d=6476
+2dxof=1
+2dyof=-8
+2dzoom=780
+2dyan=1180
+2dxan=196
+weight=4lb
+iop4=Break up
+category=hot_forge_billet

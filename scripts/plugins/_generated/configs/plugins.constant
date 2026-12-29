@@ -7,6 +7,7 @@
 ^plugin_grizzlemaw_enabled = 1
 ^plugin_gull_isle_enabled = 1
 ^plugin_gurgle_enabled = 1
+^plugin_hot_forge_enabled = 1
 ^plugin_kharzul_enabled = 1
 ^plugin_mossgrave_enabled = 1
 ^plugin_testkit_enabled = 1
@@ -25,6 +26,12 @@
 ^gurgle_stone_maxhit = 14
 ^gurgle_snatch_heal = 12
 ^gurgle_hood_drop_rate = 16
+
+// hot_forge settings - set in plugins.json under settings.hot_forge
+^hot_forge_glow_ticks = 10
+^hot_forge_dull_ticks = 4
+^hot_forge_clean_saving = 25
+^hot_forge_clean_xp_bonus = 141
 
 // kharzul settings - set in plugins.json under settings.kharzul
 ^kharzul_enrage_percent = 50

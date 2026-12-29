@@ -1,0 +1,439 @@
+// hot_forge: hot forging, a proof of concept.
+//
+// Use bars on the forge, with coal in the inventory: they melt into one glowing billet, measured in
+// hundredths of a bar (%hot_forge_units). Use the billet on an anvil and pick an item from the
+// usual smithing menu; the choice is remembered. While the billet is hot, using it on the anvil
+// again is a strike, not the menu: one strike per bar the item costs. A cold billet on the anvil
+// opens the menu, to choose something else.
+//
+// A swing takes two ticks. A strike is clean when it lands on the tick the last swing finished
+// (or is the first of a heat) and the billet is still glowing. Striking before the swing lands
+// glances off and restarts the swing; striking late, or while the billet is dull, is rough. Each
+// clean strike saves ^hot_forge_clean_saving hundredths of a bar and adds ^hot_forge_clean_xp_bonus
+// percent of a bar's experience. What an item does not use stays in the billet for the next.
+//
+// When a billet runs below a bar, the least any item costs, it is gone from the inventory and what
+// is left is kept as an offcut, one per metal (%hot_forge_offcut_*), that goes into the next billet
+// of that metal. Breaking a billet up keeps its odd fraction the same way. No metal is lost.
+
+// ---- the billet ----
+
+// 0 glowing, 1 dull, 2 cold
+[proc,hot_forge_billet](namedobj $metal, int $heat)(namedobj)
+switch_obj ($metal) {
+    case bronze_bar :
+        if ($heat = 0) return(hot_forge_billet_bronze_glowing);
+        if ($heat = 1) return(hot_forge_billet_bronze_dull);
+        return(hot_forge_billet_bronze_cold);
+    case iron_bar :
+        if ($heat = 0) return(hot_forge_billet_iron_glowing);
+        if ($heat = 1) return(hot_forge_billet_iron_dull);
+        return(hot_forge_billet_iron_cold);
+    case steel_bar :
+        if ($heat = 0) return(hot_forge_billet_steel_glowing);
+        if ($heat = 1) return(hot_forge_billet_steel_dull);
+        return(hot_forge_billet_steel_cold);
+    case mithril_bar :
+        if ($heat = 0) return(hot_forge_billet_mithril_glowing);
+        if ($heat = 1) return(hot_forge_billet_mithril_dull);
+        return(hot_forge_billet_mithril_cold);
+    case adamantite_bar :
+        if ($heat = 0) return(hot_forge_billet_adamant_glowing);
+        if ($heat = 1) return(hot_forge_billet_adamant_dull);
+        return(hot_forge_billet_adamant_cold);
+    case runite_bar :
+        if ($heat = 0) return(hot_forge_billet_rune_glowing);
+        if ($heat = 1) return(hot_forge_billet_rune_dull);
+        return(hot_forge_billet_rune_cold);
+}
+return(null);
+
+// the bar a used item is, or null if it is not one a billet can be made of
+[proc,hot_forge_bar](obj $obj)(namedobj)
+switch_obj ($obj) {
+    case bronze_bar : return(bronze_bar);
+    case iron_bar : return(iron_bar);
+    case steel_bar : return(steel_bar);
+    case mithril_bar : return(mithril_bar);
+    case adamantite_bar : return(adamantite_bar);
+    case runite_bar : return(runite_bar);
+}
+return(null);
+
+// ---- offcuts ----
+
+[proc,hot_forge_offcut](namedobj $metal)(int)
+switch_obj ($metal) {
+    case bronze_bar : return(%hot_forge_offcut_bronze);
+    case iron_bar : return(%hot_forge_offcut_iron);
+    case steel_bar : return(%hot_forge_offcut_steel);
+    case mithril_bar : return(%hot_forge_offcut_mithril);
+    case adamantite_bar : return(%hot_forge_offcut_adamant);
+    case runite_bar : return(%hot_forge_offcut_rune);
+}
+return(0);
+
+[proc,hot_forge_set_offcut](namedobj $metal, int $units)
+switch_obj ($metal) {
+    case bronze_bar : %hot_forge_offcut_bronze = $units;
+    case iron_bar : %hot_forge_offcut_iron = $units;
+    case steel_bar : %hot_forge_offcut_steel = $units;
+    case mithril_bar : %hot_forge_offcut_mithril = $units;
+    case adamantite_bar : %hot_forge_offcut_adamant = $units;
+    case runite_bar : %hot_forge_offcut_rune = $units;
+}
+
+// put the rest of the billet by as an offcut, and take the billet away
+[proc,hot_forge_keep_offcut]
+def_namedobj $metal = %hot_forge_metal;
+def_namedobj $held = ~hot_forge_held;
+if ($held ! null) {
+    inv_del(inv, $held, 1);
+}
+~hot_forge_set_offcut($metal, calc(~hot_forge_offcut($metal) + %hot_forge_units));
+%hot_forge_units = 0;
+%hot_forge_strikes = 0;
+%hot_forge_clean = 0;
+cleartimer(hot_forge_cool);
+
+[proc,hot_forge_heat]()(int)
+if (%hot_forge_heated_at = 0) {
+    return(2);
+}
+def_int $age = calc(map_clock - %hot_forge_heated_at);
+def_int $glow = ^hot_forge_glow_ticks;
+def_int $dull = ^hot_forge_dull_ticks;
+if ($age < $glow) {
+    return(0);
+}
+if ($age < calc($glow + $dull)) {
+    return(1);
+}
+return(2);
+
+// the billet in the inventory, in whichever heat it is, or null
+[proc,hot_forge_held]()(namedobj)
+def_namedobj $metal = %hot_forge_metal;
+if ($metal = null) {
+    return(null);
+}
+def_namedobj $billet;
+def_int $heat = 0;
+while ($heat < 3) {
+    $billet = ~hot_forge_billet($metal, $heat);
+    if (inv_total(inv, $billet) > 0) {
+        return($billet);
+    }
+    $heat = add($heat, 1);
+}
+return(null);
+
+// swap the billet for the one that shows its heat
+[proc,hot_forge_show_heat]
+def_namedobj $held = ~hot_forge_held;
+if ($held = null) {
+    return;
+}
+def_namedobj $shown = ~hot_forge_billet(%hot_forge_metal, ~hot_forge_heat);
+if ($held ! $shown) {
+    inv_changeslot(inv, $held, $shown, 1);
+}
+
+[timer,hot_forge_cool]
+~hot_forge_show_heat;
+if (~hot_forge_heat = 2) {
+    cleartimer(hot_forge_cool);
+}
+
+[proc,hot_forge_login]
+// temp varps start at 0 again, so a billet carried over a logout is cold
+~hot_forge_show_heat;
+
+// ---- the forge ----
+
+[oploc1,hot_forge_forge]
+mes("Use bars on the forge to heat them into a billet. Each heat takes a coal.");
+~hot_forge_offcut_line(bronze_bar);
+~hot_forge_offcut_line(iron_bar);
+~hot_forge_offcut_line(steel_bar);
+~hot_forge_offcut_line(mithril_bar);
+~hot_forge_offcut_line(adamantite_bar);
+~hot_forge_offcut_line(runite_bar);
+
+[proc,hot_forge_offcut_line](namedobj $metal)
+def_int $units = ~hot_forge_offcut($metal);
+if ($units > 0) {
+    mes("You have <~hot_forge_amount_text($units)> of <~hot_forge_metal_name($metal)> offcuts.");
+}
+
+[oplocu,hot_forge_forge]
+def_namedobj $bar = ~hot_forge_bar(last_useitem);
+if ($bar ! null) @hot_forge_heat_bars($bar);
+if (oc_category(last_useitem) = hot_forge_billet) @hot_forge_reheat;
+~displaymessage(^dm_default);
+
+[label,hot_forge_heat_bars](namedobj $bar)
+if (inv_total(inv, coal) < 1) {
+    mes("You need a piece of coal to heat the metal.");
+    return;
+}
+def_namedobj $held = ~hot_forge_held;
+if ($held ! null & %hot_forge_metal ! $bar) {
+    mes("You can't work <~hot_forge_metal_name($bar)> into your <~hot_forge_metal_name(%hot_forge_metal)> billet.");
+    return;
+}
+anim(human_furnace, 0);
+sound_synth(furnace, 1, 0);
+mes("You push the <lowercase(oc_name($bar))>s into the coals.");
+p_delay(2);
+def_int $bars = inv_total(inv, $bar);
+if ($bars < 1 | inv_total(inv, coal) < 1) {
+    return;
+}
+inv_del(inv, $bar, $bars);
+inv_del(inv, coal, 1);
+if ($held = null) {
+    // a new billet, starting from this metal's offcut. The choice of item is kept for a billet of
+    // the same metal.
+    %hot_forge_units = ~hot_forge_offcut($bar);
+    ~hot_forge_set_offcut($bar, 0);
+    if (%hot_forge_units > 0) {
+        mes("Your <~hot_forge_metal_name($bar)> offcuts go into the melt too.");
+    }
+    if (%hot_forge_metal ! $bar) {
+        %hot_forge_product = null;
+    }
+    %hot_forge_metal = $bar;
+    inv_add(inv, ~hot_forge_billet($bar, 0), 1);
+}
+%hot_forge_units = calc(%hot_forge_units + $bars * 100);
+@hot_forge_glow;
+
+[label,hot_forge_reheat]
+if (inv_total(inv, coal) < 1) {
+    mes("You need a piece of coal to heat the metal.");
+    return;
+}
+anim(human_furnace, 0);
+sound_synth(furnace, 1, 0);
+p_delay(2);
+if (inv_total(inv, coal) < 1 | ~hot_forge_held = null) {
+    return;
+}
+inv_del(inv, coal, 1);
+@hot_forge_glow;
+
+[label,hot_forge_glow]
+%hot_forge_heated_at = map_clock;
+// the first strike of a heat needs no beat
+%hot_forge_beat = 0;
+~hot_forge_show_heat;
+settimer(hot_forge_cool, 1);
+mes("The billet glows. It holds <~hot_forge_amount_text(%hot_forge_units)>.");
+
+// how much metal, in words rather than hundredths: "a scrap", "about half a bar", "3 bars",
+// "about 4 and a quarter bars", "nearly 5 bars"
+[proc,hot_forge_amount_text](int $units)(string)
+def_int $whole = divide($units, 100);
+def_int $part = modulo($units, 100);
+if ($whole = 0) {
+    if ($part < 13) return("a scrap");
+    if ($part < 38) return("about a quarter of a bar");
+    if ($part < 63) return("about half a bar");
+    if ($part < 88) return("about three quarters of a bar");
+    return("nearly a bar");
+}
+if ($part = 0) return("<tostring($whole)> bar<~hot_forge_plural($whole)>");
+if ($part < 13) return("just over <tostring($whole)> bar<~hot_forge_plural($whole)>");
+if ($part < 38) return("about <tostring($whole)> and a quarter bars");
+if ($part < 63) return("about <tostring($whole)> and a half bars");
+if ($part < 88) return("about <tostring($whole)> and three quarter bars");
+return("nearly <tostring(calc($whole + 1))> bars");
+
+[proc,hot_forge_metal_name](namedobj $metal)(string)
+switch_obj ($metal) {
+    case bronze_bar : return("bronze");
+    case iron_bar : return("iron");
+    case steel_bar : return("steel");
+    case mithril_bar : return("mithril");
+    case adamantite_bar : return("adamant");
+    case runite_bar : return("rune");
+}
+return("metal");
+
+[proc,hot_forge_times](int $n)(string)
+if ($n = 1) return("once");
+if ($n = 2) return("twice");
+if ($n = 3) return("three times");
+if ($n = 4) return("four times");
+if ($n = 5) return("five times");
+return("<tostring($n)> times");
+
+// ---- the anvil ----
+
+// from the [oplocu,_anvil] override. A hot billet with an item chosen, and the metal for it, is a
+// strike; otherwise it opens the smithing menu for the billet's metal, to choose something.
+[label,hot_forge_set_on_anvil]
+%hot_forge_anvil = loc_coord;
+if (%hot_forge_product ! null & ~hot_forge_heat ! 2 & ~hot_forge_can_strike = true) @hot_forge_strike;
+%hot_forge_choosing = 1;
+@smithing_anvil_interface(%hot_forge_metal);
+
+// from the [label,attempt_smithing] override, once an item is picked for the billet
+[label,hot_forge_choose](dbrow $data)
+%hot_forge_choosing = 0;
+def_int $levelrequired = db_getfield($data, smithing:levelrequired, 0);
+if (stat(smithing) < $levelrequired) {
+    ~mesbox("You need a Smithing level of <tostring($levelrequired)> to make <db_getfield($data, smithing:levelfailmessage, 0)>.");
+    return;
+}
+def_int $bars = db_getfield($data, smithing:bar_amount, 0);
+if (%hot_forge_units < calc($bars * 100)) {
+    mes("There isn't enough metal in the billet for <db_getfield($data, smithing:end_message, 0)>.");
+    return;
+}
+%hot_forge_product = db_getfield($data, smithing:ifproduct, 0);
+%hot_forge_strikes = 0;
+%hot_forge_clean = 0;
+mes("You mark out <db_getfield($data, smithing:end_message, 0)> on the billet.");
+mes("Strike it on the anvil <~hot_forge_times($bars)>, in time, while it glows.");
+
+// whether the chosen item can be struck: it is under way, or the billet holds enough for it
+[proc,hot_forge_can_strike]()(boolean)
+if (%hot_forge_strikes > 0) {
+    return(true);
+}
+db_find(smithing:ifproduct, %hot_forge_product);
+def_dbrow $data = db_findnext;
+if ($data = null) {
+    return(false);
+}
+if (%hot_forge_units < calc(db_getfield($data, smithing:bar_amount, 0) * 100)) {
+    return(false);
+}
+return(true);
+
+[proc,hot_forge_plural](int $n)(string)
+if ($n = 1) return("");
+return("s");
+
+// one strike: the glowing or dull billet used on the anvil, with an item chosen
+[label,hot_forge_strike]
+if (inv_total(inv, hammer) < 1) {
+    mes("You need a hammer to work the metal with.");
+    return;
+}
+def_int $heat = ~hot_forge_heat;
+db_find(smithing:ifproduct, %hot_forge_product);
+def_dbrow $data = db_findnext;
+if ($data = null) {
+    return;
+}
+if (%hot_forge_strikes = 0 & %hot_forge_units < calc(db_getfield($data, smithing:bar_amount, 0) * 100)) {
+    mes("There isn't enough metal left for <db_getfield($data, smithing:end_message, 0)>.");
+    return;
+}
+def_int $now = map_clock;
+def_int $beat = %hot_forge_beat;
+anim(human_smithing, 0);
+if ($beat ! 0 & $now < $beat) {
+    // the swing has not landed: this one glances off and starts the swing again
+    %hot_forge_beat = calc($now + 2);
+    mes("You strike too soon and the hammer glances off.");
+    return;
+}
+sound_synth(anvil_4, 1, 0);
+%hot_forge_beat = calc($now + 2);
+%hot_forge_strikes = add(%hot_forge_strikes, 1);
+if ($heat = 0 & ($beat = 0 | $now = $beat)) {
+    %hot_forge_clean = add(%hot_forge_clean, 1);
+} else if ($heat = 1) {
+    mes("The metal has cooled, and the blow lands rough.");
+} else {
+    mes("You lose the rhythm, and the blow lands rough.");
+}
+def_int $bars = db_getfield($data, smithing:bar_amount, 0);
+if (%hot_forge_strikes < $bars) {
+    return;
+}
+@hot_forge_finish($data);
+
+[label,hot_forge_finish](dbrow $data)
+def_int $bars = db_getfield($data, smithing:bar_amount, 0);
+def_int $clean = %hot_forge_clean;
+def_int $saving = ^hot_forge_clean_saving;
+def_int $bonus = ^hot_forge_clean_xp_bonus;
+def_int $cost = calc($bars * 100 - $clean * $saving);
+def_namedobj $product = db_getfield($data, smithing:product, 0);
+def_int $amount = db_getfield($data, smithing:product_amount, 0);
+if (inv_freespace(inv) < 1 & (oc_stackable($product) = false | inv_total(inv, $product) < 1)) {
+    %hot_forge_strikes = calc(%hot_forge_strikes - 1);
+    mes("You have no room for <db_getfield($data, smithing:end_message, 0)>.");
+    return;
+}
+%hot_forge_units = calc(%hot_forge_units - $cost);
+inv_add(inv, $product, $amount);
+def_struct $struct = oc_param(%hot_forge_metal, smithing_anvil_struct);
+stat_advance(smithing, calc(struct_param($struct, xpperbar) * ($bars * 100 + $clean * $bonus) / 100));
+def_string $item = db_getfield($data, smithing:end_message, 0);
+if ($clean = $bars) {
+    if ($bars = 1) {
+        mes("You time the strike perfectly.");
+    } else {
+        mes("You time every strike perfectly.");
+    }
+    mes("You make <$item>, with metal to spare.");
+} else if ($clean > 0) {
+    mes("You make <$item>, saving a little metal.");
+} else {
+    mes("You hammer out <$item>.");
+}
+%hot_forge_strikes = 0;
+%hot_forge_clean = 0;
+if (%hot_forge_units < 1) {
+    ~hot_forge_keep_offcut;
+    mes("That's the last of the billet.");
+    return;
+}
+if (%hot_forge_units < 100) {
+    // too little for anything: put it by for the next billet of this metal
+    ~hot_forge_keep_offcut;
+    mes("What's left is too little to work.");
+    mes("You put it by for your next <~hot_forge_metal_name(%hot_forge_metal)> billet.");
+    return;
+}
+if (%hot_forge_units < calc($bars * 100)) {
+    mes("There isn't enough left for another.");
+    mes("Use it on the anvil to pick something smaller, or add bars.");
+}
+
+// ---- breaking it up ----
+
+[opheld4,_hot_forge_billet]
+if (~hot_forge_heat ! 2) {
+    mes("Let it cool before you break it up.");
+    return;
+}
+def_int $bars = divide(%hot_forge_units, 100);
+def_int $part = modulo(%hot_forge_units, 100);
+if (calc(inv_freespace(inv) + 1) < $bars) {
+    mes("You don't have room to break it into <tostring($bars)> bars.");
+    return;
+}
+%hot_forge_units = $part;
+~hot_forge_keep_offcut;
+if ($bars > 0) {
+    inv_add(inv, %hot_forge_metal, $bars);
+}
+def_string $back = "<tostring($bars)> bars";
+if ($bars = 1) {
+    $back = "a bar";
+}
+if ($part > 0) {
+    mes("You break the billet back into <$back>, and put the scraps by.");
+} else {
+    mes("You break the billet back into <$back>.");
+}
+
+[opheld5,_hot_forge_billet]
+mes("Break the billet up first, or the metal in it is lost.");

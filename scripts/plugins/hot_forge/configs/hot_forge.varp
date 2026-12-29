@@ -1,0 +1,58 @@
+// metal in the billet, in hundredths of a bar
+[hot_forge_units]
+scope=perm
+
+// the bar the billet is made of
+[hot_forge_metal]
+scope=perm
+type=namedobj
+
+// map_clock when the billet last left the forge
+[hot_forge_heated_at]
+scope=temp
+
+// the tick the current swing lands; a strike then is on the beat
+[hot_forge_beat]
+scope=temp
+
+// what the billet is being made into, remembered between heats
+[hot_forge_product]
+scope=perm
+type=obj
+
+// strikes on the current item
+[hot_forge_strikes]
+scope=temp
+
+// clean strikes on the current item
+[hot_forge_clean]
+scope=temp
+
+// the anvil the billet is set on
+[hot_forge_anvil]
+scope=temp
+type=coord
+
+// 1 while the smithing menu was opened for the billet
+[hot_forge_choosing]
+scope=temp
+
+// metal left over when a billet runs too low to work, kept for the next billet of that metal
+
+[hot_forge_offcut_bronze]
+scope=perm
+
+[hot_forge_offcut_iron]
+scope=perm
+
+[hot_forge_offcut_steel]
+scope=perm
+
+[hot_forge_offcut_mithril]
+scope=perm
+
+[hot_forge_offcut_adamant]
+scope=perm
+
+[hot_forge_offcut_rune]
+scope=perm

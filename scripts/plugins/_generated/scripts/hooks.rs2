@@ -5,7 +5,10 @@
 // guarded by the enabled flag. A plugin opts in by defining [proc,<plugin>_<hook>].
 
 [proc,plugin_login]
-// no plugin implements login
+def_int $hot_forge_on = ^plugin_hot_forge_enabled;
+if ($hot_forge_on = 1) {
+    ~hot_forge_login;
+}
 
 [proc,plugin_logout]
 // no plugin implements logout

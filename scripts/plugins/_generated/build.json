@@ -1,6 +1,24 @@
 {
     "overrides": [
         {
+            "plugin": "hot_forge",
+            "header": "[oplocu,_anvil]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "fc547105f7"
+        },
+        {
+            "plugin": "hot_forge",
+            "header": "[label,smithing_anvil_interface]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "66cd52b24f"
+        },
+        {
+            "plugin": "hot_forge",
+            "header": "[label,attempt_smithing]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "99e79c73dd"
+        },
+        {
             "plugin": "timber",
             "header": "[label,get_logs]",
             "file": "scripts/skill_woodcutting/scripts/woodcut.rs2",
