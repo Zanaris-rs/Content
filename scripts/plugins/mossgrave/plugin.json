@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "description": "Mossgrave, a bog wyrm among the green dragons of the deep Wilderness. Dragonfire, a poison miasma you can walk out of, and at half health two wyrmlings hatch to defend her. Drops green dragonhide and dragon bones every kill, and rarely a scale a crafter can work into a dragonhide body.",
     "revision": 289,
-    "api": "^1.1",
+    "api": "^1.2",
     "tier": "content",
     "license": "MIT",
     "settings": {
@@ -14,5 +14,12 @@
     },
     "spawns": [
         { "npc": "mossgrave", "coord": "0_48_59_30_40" }
+    ],
+    "assets": [
+        { "from": "377-wip", "model": "models/obj/obj_snakeskin_body.ob2", "as": "plugin_bogscale_body" },
+        { "from": "377-wip", "model": "models/obj/obj_snakeskin_body_manwear.ob2", "as": "plugin_bogscale_body_manwear", "rig": "human" },
+        { "from": "377-wip", "model": "models/obj/obj_snakeskin_body_manwear2.ob2", "as": "plugin_bogscale_body_manwear2", "rig": "human" },
+        { "from": "377-wip", "model": "models/obj/obj_snakeskin_body_womanwear.ob2", "as": "plugin_bogscale_body_womanwear", "rig": "human" },
+        { "from": "377-wip", "model": "models/obj/obj_snakeskin_body_womanwear2.ob2", "as": "plugin_bogscale_body_womanwear2", "rig": "human" }
     ]
 }

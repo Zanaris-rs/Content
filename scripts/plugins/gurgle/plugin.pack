@@ -3,3 +3,8 @@ npc auto gurgle
 obj auto river_troll_hood
 obj auto cert_river_troll_hood
 varp auto gurgle_kills
+model auto plugin_river_troll_hood
+model auto plugin_river_troll_hood_manwear
+model auto plugin_river_troll_hood_womanwear
+model auto plugin_river_troll_hood_manhead
+model auto plugin_river_troll_hood_womanhead

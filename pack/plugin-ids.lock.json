@@ -5,7 +5,18 @@
             "plugin_dragon_scimitar": 20000,
             "plugin_dragon_scimitar_manwear": 20001,
             "plugin_ghost_chest_closed": 20003,
-            "plugin_ghost_chest_open": 20004
+            "plugin_ghost_chest_open": 20004,
+            "plugin_river_troll_hood": 20002,
+            "plugin_river_troll_hood_manwear": 20005,
+            "plugin_river_troll_hood_womanwear": 20006,
+            "plugin_river_troll_hood_manhead": 20007,
+            "plugin_river_troll_hood_womanhead": 20008,
+            "plugin_ashen_sigil": 20009,
+            "plugin_bogscale_body": 20010,
+            "plugin_bogscale_body_manwear": 20011,
+            "plugin_bogscale_body_manwear2": 20012,
+            "plugin_bogscale_body_womanwear": 20013,
+            "plugin_bogscale_body_womanwear2": 20014
         },
         "obj": {
             "dragon_scimitar": 20000,

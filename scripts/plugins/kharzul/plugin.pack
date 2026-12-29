@@ -5,3 +5,4 @@ obj auto ashen_cape
 obj auto cert_ashen_cape
 obj auto ashen_sigil
 varp auto kharzul_kills
+model auto plugin_ashen_sigil

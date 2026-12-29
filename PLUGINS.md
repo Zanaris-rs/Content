@@ -221,8 +221,8 @@ npx tsx tools/plugins/SyncPluginPacks.ts
 model ports as a plain file copy.** Verified: model id 2373 is `inv_scimitar` on 289 and
 `obj_bronze_scimitar` on 377-wip and the two files are byte-identical.
 
-**Rigged models do NOT port — see the next section before importing an npc, a worn item, or any
-animated model.**
+**Rigged models need a `rig` - see the next section before importing a worn item, a chathead, an
+npc or any animated model.**
 
 ```sh
 npx tsx tools/plugins/import/FromLostCityRev.ts \
@@ -232,11 +232,11 @@ npx tsx tools/plugins/import/FromLostCityRev.ts \
 
 That copies the blob out of the other branch and allocates it an id in the plugin's fragment.
 
-### Rigged models do not port across revisions
+### Rigged models need relabelling, and the importer does it
 
 A model carrying face labels (TSKIN) or vertex labels (VSKIN) is *rigged* - those labels bind its
-vertices to animation groups. **Jagex re-assigned rig labels between revisions**, so an imported
-rigged model animated by this revision's seqs deforms into mangled limbs.
+vertices to animation groups. **Jagex renumbered the label groups between revisions**, so a rigged
+model copied across as it is gets animated by the wrong groups and deforms.
 
 Measured on `npc_1279`, which exists in both revisions at identical length:
 
@@ -247,34 +247,34 @@ Measured on `npc_1279`, which exists in both revisions at identical length:
 | geometry (vertexX/Y/Z) | 1 / 1130 |
 | face colours, indices, priority, alpha | 0 |
 
-Same mesh, same colours - different skeleton. And the relabelling is **per model, not a global
-permutation**: deriving a 377 -> 289 label map from 152 model pairs produced 8,962 conflicts (191
-even when restricted to human-skeleton models), so it cannot be remapped mechanically.
+Same mesh, same colours - different skeleton. **The renumbering is a near-clean function within one
+skeleton family**, though not across families. Since API 1.2 an asset can say which family it
+belongs to:
 
-How badly this shows depends on how many label groups the model uses. A full humanoid deforms
-visibly - `barrows_karil` came through mangled. A model bound to only a few groups, such as a weapon
-held in one hand, often animates acceptably: the imported `plugin_dragon_scimitar_manwear` looks and
-animates correctly in game despite carrying 377 labels. So treat the warning as "check this in
-game", not "this is broken".
+```json
+{ "from": "377-wip", "model": "models/obj/obj_ham_hood_manwear.ob2", "as": "plugin_river_troll_hood_manwear", "rig": "human" }
+```
 
-`FromLostCityRev.ts` warns on import and `VerifyPluginPacks.ts` warns on every rigged model under
-`models/plugins/`. Both are warnings, not errors - a rigged import that looks right is fine to keep.
+and the importer rewrites its label bytes onto this revision's numbering. Nothing else in the file
+changes. The map is learned, not hand-written (`engine/tools/plugins/import/RigMap.ts`): it pairs
+every model id that exists in both revisions within the family, matches vertices and faces by exact
+coordinates, and gives each source label the target label most of its matches carry.
 
-**To re-rig**, open the model in ob2blender or the Model & Anim Editor and re-assign VSKIN/TSKIN to
-this revision's scheme. For reference, 289's human skeleton uses labels `0-88` plus `255` for
-"unlabelled", sampled across its 351 human-rigged models; the dominant groups by vertex count are:
+| `rig` | which 289 models it learns from | pairs | for |
+| --- | --- | --- | --- |
+| `human` | `man_*`, `woman_*`, `human_*` | 509 | worn items, held weapons, anything on the player's body |
+| `chathead` | `chat_*` | 120 | `manhead` / `womanhead` dialogue heads |
 
-| label | verts | | label | verts |
-| --- | --- | --- | --- | --- |
-| 16 | 5543 | | 7 | 761 |
-| 19 | 3464 | | 6 | 510 |
-| 8 | 1022 | | 22 | 501 |
-| 50 | 920 | | 21 | 484 |
-| 5 | 451 | | 29 | 430 |
+Most labels agree in 92% or more of their matches. Where a label's support is thin the importer says
+so, e.g. `49 -> 17 (50% of 20 votes)` on a hood; check that model in game. Two tests pin it:
+relabelled 377 `obj_leather_cowl_manwear` and `obj_gauntlets_of_cooking_manwear` come out
+byte-identical to 289's own coif and gloves.
 
-The practical shortcut: open a *native* 289 model of the same body plan (e.g. `npc_1279`, the
-Draugen - a single-model humanoid driven by `human_walk_*`) alongside the import, and copy its
-label assignment.
+`FromLostCityRev.ts --rig human|chathead` does the same for a one-off import. A rigged asset with no
+`rig` still imports, with a warning, and `VerifyPluginPacks.ts` checks that a declared rig's model
+carries only labels this revision's family uses. An npc's own skeleton is not a family here: its
+labels pair with its own `base`, so an imported npc model still needs re-rigging by hand - copy the
+assignment from a native 289 model of the same body plan, such as `npc_1279`.
 
 For authoring or editing models, use the community tools rather than writing new ones:
 
@@ -296,8 +296,8 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
 - **`build.verify` must be `false`** in `engine/data/config/world.json`. `PackShared.ts:313` checks
   packed configs against hard-coded CRCs of the authentic 289 data, so adding *any* obj/npc/loc is
   otherwise a hard build failure. This is also why upstream's own packs are frozen.
-- **Rigged imports animate wrongly** until re-labelled - see above. Unrigged models (inventory
-  icons, static scenery) are unaffected.
+- **Rigged imports animate wrongly** unless the asset declares its `rig` - see above. Unrigged
+  models (inventory icons, static scenery) are unaffected.
 - **Centrepiece loc models use the bare name.** `LocConfig.ts` looks a centrepiece model up under
   the exact config name and the shape-suffix loop explicitly *skips* `_8`. Importing a `_8`-suffixed
   file from a later revision and keeping that name fails with `Failed to find suitable loc models` —
@@ -314,7 +314,9 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
 | `dragon_scimitar` | obj + inventory/worn models + `iop2` wield + level gate | obj 20000-20001, model 20000-20001 |
 | `barrows_karil` | npc + model, reusing existing 289 seqs | npc 1792, model 20002 |
 | `ghost_chest` | loc + two-state `oploc`/`loc_change` + centrepiece model naming | loc 20000-20001, model 20003-20004 |
-| `kharzul` | a boss: declared spawn, settings, the `npc_death` hook, phases, minions, varn state, a perm varp | npc 1794-1795, obj 20003-20005, varp 1200 |
+| `kharzul` | a boss: declared spawn, settings, the `npc_death` hook, phases, minions, varn state, a perm varp | npc 1794-1795, obj 20003-20005, model 20009, varp 1200 |
+| `gurgle` | a boss whose unique hood is imported from 377 with `rig`: inventory, worn and chathead models | npc 1799, obj 20014-20015, model 20002 + 20005-20008 |
+| `mossgrave` | a boss whose unique body is imported from 377 with `rig`, sleeves included (`wearpos2=arms`) | npc 1800-1801, obj 20016-20019, model 20010-20014 |
 | `testkit` | debug commands for bots and QA: `~tp`, `~invcount`, `~npchurt`, `~heal` | none |
 
 Spawn them with `::give dragon_scimitar 1`, `::~npc barrows_karil`, `::~loc ghost_chest_closed`.

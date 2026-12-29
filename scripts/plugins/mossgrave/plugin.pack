@@ -6,3 +6,8 @@ obj auto cert_bog_scale
 obj auto bogscale_body
 obj auto cert_bogscale_body
 varp auto mossgrave_kills
+model auto plugin_bogscale_body
+model auto plugin_bogscale_body_manwear
+model auto plugin_bogscale_body_manwear2
+model auto plugin_bogscale_body_womanwear
+model auto plugin_bogscale_body_womanwear2

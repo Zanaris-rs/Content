@@ -16,5 +16,8 @@
     },
     "spawns": [
         { "npc": "kharzul", "coord": "0_51_60_38_40" }
+    ],
+    "assets": [
+        { "from": "377-wip", "model": "models/obj/obj_agrith_sigil.ob2", "as": "plugin_ashen_sigil" }
     ]
 }

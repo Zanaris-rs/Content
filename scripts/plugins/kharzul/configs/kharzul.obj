@@ -1,4 +1,4 @@
-// Recolours of existing models, so nothing has to be imported or re-rigged.
+// The cape is a recolour of an existing model; the sigil is imported from the 377 revision.
 [ashen_cape]
 name=Ashen cape
 desc=Woven from the ash of a demon who refused to stay dead.
@@ -33,11 +33,10 @@ name=Ashen sigil
 desc=Warm to the touch, however long it has been out of the fire.
 cost=1000
 members=yes
-model=inv_runetalisman_fire
-2dxof=2
-2dyof=20
-2dzoom=1160
-2dyan=160
-2dxan=352
+// the Demonic sigil from Shadow of the Storm, imported from the 377 revision
+model=plugin_ashen_sigil
+2dzoom=1340
+2dyan=684
+2dxan=344
 iop1=Inspect
 weight=15g
