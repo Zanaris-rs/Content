@@ -16,7 +16,11 @@
             "plugin_bogscale_body_manwear": 20011,
             "plugin_bogscale_body_manwear2": 20012,
             "plugin_bogscale_body_womanwear": 20013,
-            "plugin_bogscale_body_womanwear2": 20014
+            "plugin_bogscale_body_womanwear2": 20014,
+            "plugin_gull_isle_souwester": 20015,
+            "plugin_gull_isle_souwester_manwear": 20016,
+            "plugin_gull_isle_souwester_womanwear": 20017,
+            "plugin_gull_isle_souwester_head": 20018
         },
         "obj": {
             "dragon_scimitar": 20000,
@@ -37,7 +41,8 @@
             "bog_scale": 20016,
             "cert_bog_scale": 20017,
             "bogscale_body": 20018,
-            "cert_bogscale_body": 20019
+            "cert_bogscale_body": 20019,
+            "gull_isle_souwester": 20020
         },
         "loc": {
             "ghost_chest_closed": 12000,

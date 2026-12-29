@@ -199,7 +199,7 @@ a change takes a resync and a repack.
 
 ```sh
 cd engine
-npx tsx --test tools/plugins/*.test.ts              # tooling tests
+npx tsx --test "tools/plugins/**/*.test.ts"        # tooling tests
 npx tsx tools/plugins/VerifySeams.ts                # seams still present in engine and content
 npx tsx tools/plugins/SyncPluginPacks.ts            # regenerate content/pack and _generated/
 npx tsx tools/plugins/SyncPluginPacks.ts --check    # exit 1 on drift, write nothing
@@ -300,7 +300,19 @@ carries only labels this revision's family uses. An npc's own skeleton is not a 
 labels pair with its own `base`, so an imported npc model still needs re-rigging by hand - copy the
 assignment from a native 289 model of the same body plan, such as `npc_1279`.
 
-For authoring or editing models, use the community tools rather than writing new ones:
+### Making a model of your own
+
+A model you made is not imported: put the `.ob2` files in `content/models/plugins/<name>/`,
+declare each in `plugin.pack` (`model auto <name>`), and list them under `models` in `plugin.json`,
+with a `rig` on worn ones and chatheads so verification checks their labels. A plugin published
+on its own carries them in its `models/` folder, which `Install.ts` moves into place.
+
+gull_isle's sou'wester is the worked example. It is made in code, not exported from an editor:
+`engine/tools/plugins/examples/SouWester.ts` writes its four files with `encodeOb2`, and its header
+lists the measurements a hat needs (where the head is, labels 16/12 worn and 5 on a chathead, face
+winding, HSL colours). Rerun it after changing it; a test fails if the files fall behind.
+
+For authoring or editing models in an editor, use the community tools rather than writing new ones:
 
 - [AmVoidGuy/LostCityModelAndAnimEditor](https://github.com/AmVoidGuy/LostCityModelAndAnimEditor) —
   web model *and animation* editor built for Lost City; exports `.ob2` and `.Frame`.
@@ -350,7 +362,7 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
 | `kharzul` | a boss: declared spawn, settings, the `npc_death` hook, phases, minions, varn state, a perm varp | npc 1794-1795, obj 20003-20005, model 20009, varp 1200 |
 | `gurgle` | a boss whose unique hood is imported from 377 with `rig`: inventory, worn and chathead models | npc 1799, obj 20014-20015, model 20002 + 20005-20008 |
 | `mossgrave` | a boss whose unique body is imported from 377 with `rig`, sleeves included (`wearpos2=arms`) | npc 1800-1801, obj 20016-20019, model 20010-20014 |
-| `gull_isle` | API 1.3: nine new map squares (an island at x 100-102) and a patch on Port Sarim that adds a rowing boat, a beach and a man | loc 12002-12003, map 4000-4017 |
+| `gull_isle` | API 1.3: nine new map squares (an island at x 100-102) and a patch on Port Sarim that adds a rowing boat, a beach and a man; a sou'wester made from scratch lies on the island | loc 12002-12003, map 4000-4017, obj 20020, model 20015-20018 |
 | `testkit` | debug commands for bots and QA: `~tp`, `~invcount`, `~npchurt`, `~heal` | none |
 
 Spawn them with `::give dragon_scimitar 1`, `::~npc barrows_karil`, `::~loc ghost_chest_closed`.

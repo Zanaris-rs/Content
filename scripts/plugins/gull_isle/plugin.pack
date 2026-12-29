@@ -1,3 +1,9 @@
 # the two rowing boats; the squares' map ids come from maps/*.jm2
 loc auto gull_isle_rowboat
 loc auto gull_isle_rowboat_back
+# the sou'wester: our own model, made by engine/tools/plugins/examples/SouWester.ts
+obj auto gull_isle_souwester
+model auto plugin_gull_isle_souwester
+model auto plugin_gull_isle_souwester_manwear
+model auto plugin_gull_isle_souwester_womanwear
+model auto plugin_gull_isle_souwester_head

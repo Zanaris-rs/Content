@@ -1,0 +1,18 @@
+// The first model in these plugins made from scratch rather than taken from a revision.
+// Its source is engine/tools/plugins/examples/SouWester.ts.
+[gull_isle_souwester]
+name=Sou'wester
+desc=An oilskin hat with a long brim at the back, to keep the rain off your neck.
+cost=150
+members=yes
+model=plugin_gull_isle_souwester
+2dzoom=720
+2dxan=150
+2dyan=1880
+iop2=Wear
+wearpos=hat
+manwear=plugin_gull_isle_souwester_manwear,0
+womanwear=plugin_gull_isle_souwester_womanwear,0
+manhead=plugin_gull_isle_souwester_head
+womanhead=plugin_gull_isle_souwester_head
+weight=100g
