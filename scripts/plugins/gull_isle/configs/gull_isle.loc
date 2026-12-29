@@ -1,0 +1,16 @@
+// Both boats reuse the swamp boat's model from upstream.
+[gull_isle_rowboat]
+name=Rowing boat
+desc=Someone has painted "Gull Isle" on the side.
+model=loc_5051
+width=3
+length=3
+op1=Row-to Gull Isle
+
+[gull_isle_rowboat_back]
+name=Rowing boat
+desc=It will take you back to Port Sarim.
+model=loc_5051
+width=3
+length=3
+op1=Row-to Port Sarim

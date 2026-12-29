@@ -17,7 +17,10 @@ content/
 └─ scripts/plugins/<name>/
     ├─ plugin.pack                          ← id manifest (source of truth)
     ├─ configs/<name>.{obj,npc,loc}
-    └─ scripts/<name>.rs2
+    ├─ scripts/<name>.rs2
+    └─ maps/                                ← API 1.3, optional
+        ├─ m{X}_{Z}.jm2                     ← a whole square upstream does not have
+        └─ m{X}_{Z}.patch                   ← changes to one of upstream's squares
 ```
 
 The packer's folder validator requires `.rs2` in a directory named `scripts` (or whose parent is)
@@ -201,8 +204,29 @@ npx tsx tools/plugins/VerifySeams.ts                # seams still present in eng
 npx tsx tools/plugins/SyncPluginPacks.ts            # regenerate content/pack and _generated/
 npx tsx tools/plugins/SyncPluginPacks.ts --check    # exit 1 on drift, write nothing
 npx tsx tools/plugins/VerifyPluginPacks.ts          # invariants
+npx tsx tools/plugins/MapPatch.ts check             # every map patch and plugin square applies
 npm run build                                       # repack the cache
 ```
+
+## Editing the map
+
+Run any `.jm2` map editor (the clones in the project's `_tools/`) against a workspace checkout,
+never the main `Content/`. For one of upstream's squares:
+
+```sh
+cd engine
+npx tsx tools/plugins/MapPatch.ts edit <plugin> m47_50          # upstream + that plugin's patch
+# ...edit and save content/maps/m47_50.jm2 in the editor...
+npx tsx tools/plugins/MapPatch.ts capture <plugin> --restore    # changed squares become patches
+npx tsx tools/plugins/SyncPluginPacks.ts && npm run build
+```
+
+`capture` writes each changed square to `<plugin>/maps/<square>.patch` and puts upstream's file
+back, so `content/maps` never carries a plugin's edit. A plugin's own square goes the same way:
+`edit` puts it in `content/maps` with ids for the editor, and `capture` writes it back with the
+plugin's configs as names (their ids differ per server, so the sync refuses them as numbers). A
+square made from scratch in the editor is captured into the plugin too. Squares from x 100 up are clear of upstream (the 289 world
+ends at x 56); the sync gives each one map ids from 4000. Plugin squares are members-only.
 
 All of this runs in CI (`.github/workflows/plugins.yml`) on every push and pull request, so a
 dropped seam or a drifted pack fails there rather than in game.
@@ -304,6 +328,10 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
   register it without the suffix. Other shapes (`_1`, `_q`, `_9`, …) do use their suffix.
 - **`::give` and debugprocs need `node.production: false`**, which also grants *every* login
   `staffmodlevel = 4` (`LoginThread.ts:50`). Only do this on a server that isn't reachable.
+- **`PruneIds.ts` does not know about plugins.** Running it would drop plugin squares and plugin
+  configs from the packs. Don't run it on a tree with plugins installed.
+- **A map patch is pinned to upstream.** Each line records what the tile held, so when upstream
+  changes a patched tile the sync stops and names the line. Re-run `MapPatch.ts edit` and `capture`.
 - **Removing an obj id that players already hold voids those items** on their next load. Inherent to
   deleting content, not something tooling can fix.
 
@@ -317,7 +345,9 @@ or write a new importer that produces the same contract as `FromLostCityRev.ts` 
 | `kharzul` | a boss: declared spawn, settings, the `npc_death` hook, phases, minions, varn state, a perm varp | npc 1794-1795, obj 20003-20005, model 20009, varp 1200 |
 | `gurgle` | a boss whose unique hood is imported from 377 with `rig`: inventory, worn and chathead models | npc 1799, obj 20014-20015, model 20002 + 20005-20008 |
 | `mossgrave` | a boss whose unique body is imported from 377 with `rig`, sleeves included (`wearpos2=arms`) | npc 1800-1801, obj 20016-20019, model 20010-20014 |
+| `gull_isle` | API 1.3: nine new map squares (an island at x 100-102) and a patch on Port Sarim that adds a rowing boat, a beach and a man | loc 12002-12003, map 4000-4017 |
 | `testkit` | debug commands for bots and QA: `~tp`, `~invcount`, `~npchurt`, `~heal` | none |
 
 Spawn them with `::give dragon_scimitar 1`, `::~npc barrows_karil`, `::~loc ghost_chest_closed`.
+Gull Isle's boat is on the beach south of the Port Sarim jetty (`::tele 0,47,50,10,16`).
 Kharzul stands in the Demonic Ruins on his own, or `::~kharzul_summon` puts one beside you.

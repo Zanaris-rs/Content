@@ -1,0 +1,10 @@
+# gull_isle: changes to upstream m47_50, written by MapPatch.ts capture
+MAP  0 11 15: h30 u50 -> h30 u68
+MAP  0 11 16: h30 u50 -> h30 u68
+MAP  0 11 17: h30 u50 -> h30 u68
+MAP  0 12 16: h30 u50 -> h30 u68
+MAP  0 12 17: h30 u50 -> h30 u68
+LOC- 0 9 13: 1301 10 1
+LOC+ 0 11 15: gull_isle_rowboat 10 1
+NPC+ 0 10 14: man
+OBJ+ 0 10 18: net 1

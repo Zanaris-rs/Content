@@ -1,0 +1,13 @@
+// Gull Isle sits in map squares that upstream does not have (x 100-102, z 100-102), shipped in
+// maps/*.jm2. The boat on the Port Sarim beach is added by maps/m47_50.patch.
+
+[oploc1,gull_isle_rowboat]
+mes("You row out past the harbour, towards a speck of land on the horizon.");
+p_delay(1);
+p_teleport(0_101_101_32_24);
+mes("You pull the boat up onto the sand of Gull Isle.");
+
+[oploc1,gull_isle_rowboat_back]
+mes("You push off and row back to the mainland.");
+p_delay(1);
+p_teleport(0_47_50_10_16);

@@ -1,0 +1,8 @@
+{
+    "name": "gull_isle",
+    "version": "1.0.0",
+    "description": "A small island off the map, reached by rowing boat from Port Sarim. Demonstrates new map squares and a map patch.",
+    "revision": 289,
+    "api": "^1.3",
+    "license": "MIT"
+}

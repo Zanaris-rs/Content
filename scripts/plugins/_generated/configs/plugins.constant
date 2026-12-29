@@ -5,6 +5,7 @@
 ^plugin_forgebound_enabled = 1
 ^plugin_ghost_chest_enabled = 1
 ^plugin_grizzlemaw_enabled = 1
+^plugin_gull_isle_enabled = 1
 ^plugin_gurgle_enabled = 1
 ^plugin_kharzul_enabled = 1
 ^plugin_mossgrave_enabled = 1
