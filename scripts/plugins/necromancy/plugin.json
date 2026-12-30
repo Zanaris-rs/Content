@@ -1,0 +1,27 @@
+{
+    "name": "necromancy",
+    "version": "0.1.0",
+    "description": "Necromancy, a proof of concept: a second page in the prayer tab whose prayers spend prayer points to raise an undead helper. A zombie that helps you fish, a ghost you can talk to for healing, and a skeleton that fights. Every helper fights beside you, monsters fight back, and a helper can be destroyed.",
+    "revision": 289,
+    "api": "^1.4",
+    "tier": "content",
+    "license": "MIT",
+    "sprites": [
+        { "sprite": "plugin_necromancy_on" },
+        { "sprite": "plugin_necromancy_off" }
+    ],
+    "interfaces": {
+        "prayer": "040b98d914"
+    },
+    "settings": {
+        "fisher_level": { "type": "int", "default": 10, "min": 1, "max": 99, "description": "Prayer level that unlocks Raise Fisher." },
+        "healer_level": { "type": "int", "default": 25, "min": 1, "max": 99, "description": "Prayer level that unlocks Raise Healer." },
+        "fighter_level": { "type": "int", "default": 35, "min": 1, "max": 99, "description": "Prayer level that unlocks Raise Fighter." },
+        "fisher_drain": { "type": "int", "default": 3, "min": 0, "max": 30, "description": "Drain while the fisher is out, in the units of the prayer book's own drain table. 3 is Thick Skin's." },
+        "healer_drain": { "type": "int", "default": 6, "min": 0, "max": 30, "description": "Drain while the healer is out. 6 is Rock Skin's." },
+        "fighter_drain": { "type": "int", "default": 12, "min": 0, "max": 30, "description": "Drain while the fighter is out. 12 is a protection prayer's." },
+        "heal_percent": { "type": "int", "default": 10, "min": 1, "max": 100, "description": "Percent of your hitpoints the healer restores when asked." },
+        "heal_cooldown": { "type": "int", "default": 100, "min": 0, "max": 1000, "description": "Ticks between heals. 100 is a minute." },
+        "fishing_boost": { "type": "int", "default": 3, "min": 0, "max": 20, "description": "Fishing levels added while the fisher is out. 3 is a cup of tea's." }
+    }
+}

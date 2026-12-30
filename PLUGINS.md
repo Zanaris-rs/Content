@@ -14,17 +14,24 @@ split, tied together by its `plugin.pack` manifest. This is the one unavoidable 
 ```
 content/
 ├─ models/plugins/<name>/*.ob2              ← assets
+├─ sprites/plugins/<name>/                  ← API 1.4, optional
+│   ├─ plugin_<name>_*.png
+│   └─ meta/plugin_<name>_*.opt             ← tile size of a sprite sheet, e.g. 30x30
 └─ scripts/plugins/<name>/
     ├─ plugin.pack                          ← id manifest (source of truth)
     ├─ configs/<name>.{obj,npc,loc}
     ├─ scripts/<name>.rs2
+    ├─ interfaces/                          ← API 1.4, optional
+    │   ├─ <upstream name>.if               ← replaces upstream's, listed under "interfaces"
+    │   └─ <new name>.if                    ← an interface of the plugin's own
     └─ maps/                                ← API 1.3, optional
         ├─ m{X}_{Z}.jm2                     ← a whole square upstream does not have
         └─ m{X}_{Z}.patch                   ← changes to one of upstream's squares
 ```
 
-The packer's folder validator requires `.rs2` in a directory named `scripts` (or whose parent is)
-and other configs in `configs`, which allows exactly the one extra nesting level used above.
+The packer's folder validator requires `.rs2` in a directory named `scripts` (or whose parent is),
+`.if` in `interfaces`, and other configs in `configs`, which allows exactly the one extra nesting
+level used above. Sprites, like models, are read only from their own root, `content/sprites/`.
 
 ## plugin.json
 
@@ -101,6 +108,7 @@ from 0. See `engine/tools/plugins/PluginIds.ts`.
 | `loc` | **12000** | **16384** | `Loc` packs the type into 14 bits |
 | `varp` | **1200** | **2000** | the client stores values in a fixed `int[2000]` |
 | `npc` | **1792** | **2048** | 11-bit field in the info encoder |
+| `interface` | 40000 | 65280 | the client reads ids as u16; 65535 marks a root layer and an overlayer is written as id + 0x100 |
 
 **`loc` and `npc` have their own ceilings, and both fail silently.** `Loc` packs type, shape,
 angle and layer into one int and gives the type 14 bits (`src/engine/entity/Loc.ts`:
@@ -116,6 +124,15 @@ the packers' fixed `Packet.alloc(3)` index buffers at 2 bytes per entry.
 
 Sparse ids are safe — the packers write empty entries across gaps and the client never requests a
 version-0 file. The cost is memory for default config objects, roughly 13-15 MB at these bases.
+
+**Interface ids are not declared.** `map` ids come from a plugin's `maps/*.jm2`, and interface ids
+from its `.if` files: the sync gives a plugin's own interface and each of its components an id,
+and gives a replacement of an upstream interface ids only for the components upstream does not
+have, so upstream's keep theirs. They are pinned in the lock file like any other id and written to
+both `interface.pack` and `interface.order`, the order the packer writes components in, which is
+derived the same way. Interfaces are one file rather than an indexed pack, so the 50000 index
+limit does not apply; the client sizes its interface list from the highest id, and every loop over
+it skips the empty slots a sparse range leaves.
 
 **Naming:** game-facing names stay natural (`dragon_scimitar`, so `::give dragon_scimitar` and the
 automatic `cert_` link work). Asset names take a `plugin_` prefix, because upstream renames
@@ -143,6 +160,7 @@ Measured against the 377 branch, which is the likely next step:
 | `spotanim` | 20000 | 665 | 50000 | unaffected |
 | `npc` | 1792 | **3851** | 8192 | **must move** - but the field widens to 13 bits at 377, so there is far more room than the 256 slots here |
 | `loc` | 12000 | **14973** | 16384 | **must move**, and this is the tight one: `Loc` still masks to 14 bits at 377, so upstream's 14973 leaves roughly 1,400 ids |
+| `interface` | 40000 | 18785 (`377-wip`) | 65280 | unaffected |
 
 So an obj-shaped plugin survives a bump untouched, while `npc` and `loc` need re-numbering - `loc`
 being the one to watch, since upstream grows into a ceiling that does not.
@@ -205,6 +223,7 @@ npx tsx tools/plugins/SyncPluginPacks.ts            # regenerate content/pack an
 npx tsx tools/plugins/SyncPluginPacks.ts --check    # exit 1 on drift, write nothing
 npx tsx tools/plugins/VerifyPluginPacks.ts          # invariants
 npx tsx tools/plugins/MapPatch.ts check             # every map patch and plugin square applies
+npx tsx tools/plugins/Overrides.ts hash --interface prayer   # the hash an interface override pins
 npm run build                                       # repack the cache
 ```
 

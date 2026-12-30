@@ -1,0 +1,13 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+# the helpers: a zombie that helps you fish, a ghost that heals, a skeleton that fights
+npc auto necromancy_fisher
+npc auto necromancy_healer
+npc auto necromancy_fighter
+# the three necromancy prayers, one toggle each, as the prayer book's own prayer0-14
+varp auto necromancy_raise_fisher
+varp auto necromancy_raise_healer
+varp auto necromancy_raise_fighter
+# drain, kept apart from the prayer book's so its scripts are untouched
+varp auto necromancy_drain_counter
+# when the healer can heal again
+varp auto necromancy_heal_ready

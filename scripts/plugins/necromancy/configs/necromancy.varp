@@ -1,0 +1,22 @@
+// Temp, like the prayer book's own toggles: a helper never outlives the session. The toggles are
+// sent to the client, which lights their buttons, and are unprotected, as prayer0-14 are.
+[necromancy_raise_fisher]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_raise_healer]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_raise_fighter]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_drain_counter]
+scope=temp
+
+[necromancy_heal_ready]
+scope=temp

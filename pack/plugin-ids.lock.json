@@ -79,7 +79,10 @@
             "grizzlemaw_cub": 1798,
             "gurgle": 1799,
             "mossgrave": 1800,
-            "mossgrave_wyrmling": 1801
+            "mossgrave_wyrmling": 1801,
+            "necromancy_fisher": 1802,
+            "necromancy_healer": 1803,
+            "necromancy_fighter": 1804
         },
         "varp": {
             "kharzul_kills": 1200,
@@ -101,7 +104,12 @@
             "hot_forge_offcut_steel": 1216,
             "hot_forge_offcut_mithril": 1217,
             "hot_forge_offcut_adamant": 1218,
-            "hot_forge_offcut_rune": 1219
+            "hot_forge_offcut_rune": 1219,
+            "necromancy_raise_fisher": 1220,
+            "necromancy_raise_healer": 1221,
+            "necromancy_raise_fighter": 1222,
+            "necromancy_drain_counter": 1223,
+            "necromancy_heal_ready": 1224
         },
         "map": {
             "m100_100": 4000,
@@ -122,6 +130,38 @@
             "l102_101": 4015,
             "m102_102": 4016,
             "l102_102": 4017
+        },
+        "interface": {
+            "necromancy": 40000,
+            "necromancy:raise_fisher": 40001,
+            "necromancy:raise_healer": 40002,
+            "necromancy:raise_fighter": 40003,
+            "necromancy:box": 40004,
+            "necromancy:box_edge1": 40005,
+            "necromancy:box_edge2": 40006,
+            "necromancy:box_edge3": 40007,
+            "necromancy:box_fill": 40008,
+            "necromancy:fisher_icon": 40009,
+            "necromancy:healer_icon": 40010,
+            "necromancy:fighter_icon": 40011,
+            "necromancy:points": 40012,
+            "necromancy:points_icon": 40013,
+            "necromancy:prayer_switch": 40014,
+            "necromancy:necromancy_label": 40015,
+            "necromancy:fisher_info": 40016,
+            "necromancy:fisher_info_back": 40017,
+            "necromancy:fisher_info_name": 40018,
+            "necromancy:fisher_info_desc": 40019,
+            "necromancy:healer_info": 40020,
+            "necromancy:healer_info_back": 40021,
+            "necromancy:healer_info_name": 40022,
+            "necromancy:healer_info_desc": 40023,
+            "necromancy:fighter_info": 40024,
+            "necromancy:fighter_info_back": 40025,
+            "necromancy:fighter_info_name": 40026,
+            "necromancy:fighter_info_desc": 40027,
+            "prayer:prayers_label": 40028,
+            "prayer:necromancy_switch": 40029
         }
     },
     "tombstoned": {

@@ -184,5 +184,14 @@
             "square": "m102_102",
             "file": "scripts/plugins/gull_isle/maps/m102_102.jm2"
         }
+    ],
+    "interfaces": [
+        {
+            "plugin": "necromancy",
+            "name": "prayer",
+            "file": "scripts/skill_prayer/interfaces/prayer.if",
+            "replacement": "scripts/plugins/necromancy/interfaces/prayer.if",
+            "hash": "040b98d914"
+        }
     ]
 }

@@ -1,0 +1,274 @@
+// necromancy: a proof of concept.
+//
+// A second page in the prayer tab (interfaces/necromancy.if, reached by a switch added to the
+// prayer page in interfaces/prayer.if). Its three prayers each raise an undead helper that follows
+// you, fights beside you and does one thing more:
+//
+//   1 Raise Fisher    a zombie that keeps your Fishing boosted
+//   2 Raise Healer    a ghost you talk to for healing
+//   3 Raise Fighter   a skeleton, much the strongest in a fight
+//
+// One helper at a time. While one is out it drains prayer points as a prayer does, on its own
+// timer, so the prayer book's scripts are untouched and both drain the same points. Turning the
+// prayer off, running out of points, logging out or the helper being destroyed ends it.
+//
+// A helper is a follower, as the Fluffs cat is: it sits in %follower_uid, so upstream's logout and
+// death code clear it, and a cat and a helper can't be out together. %follower_obj stays null, so
+// nothing respawns it at login. Fighting is in necromancy_combat.rs2.
+
+// ---- the three prayers ----
+
+[proc,necromancy_level](int $which)(int)
+switch_int ($which) {
+    case 1 : return(^necromancy_fisher_level);
+    case 2 : return(^necromancy_healer_level);
+    case 3 : return(^necromancy_fighter_level);
+}
+return(1);
+
+[proc,necromancy_drain_rate](int $which)(int)
+switch_int ($which) {
+    case 1 : return(^necromancy_fisher_drain);
+    case 2 : return(^necromancy_healer_drain);
+    case 3 : return(^necromancy_fighter_drain);
+}
+return(0);
+
+[proc,necromancy_helper_type](int $which)(npc)
+switch_int ($which) {
+    case 1 : return(necromancy_fisher);
+    case 2 : return(necromancy_healer);
+    case 3 : return(necromancy_fighter);
+}
+return(null);
+
+[proc,necromancy_prayer_name](int $which)(string)
+switch_int ($which) {
+    case 1 : return("Raise Fisher");
+    case 2 : return("Raise Healer");
+    case 3 : return("Raise Fighter");
+}
+return("Necromancy");
+
+[proc,necromancy_is_on](int $which)(boolean)
+if ($which = 1 & %necromancy_raise_fisher = ^true) return(true);
+if ($which = 2 & %necromancy_raise_healer = ^true) return(true);
+if ($which = 3 & %necromancy_raise_fighter = ^true) return(true);
+return(false);
+
+// which prayer is on, 0 for none
+[proc,necromancy_active]()(int)
+if (%necromancy_raise_fisher = ^true) return(1);
+if (%necromancy_raise_healer = ^true) return(2);
+if (%necromancy_raise_fighter = ^true) return(3);
+return(0);
+
+[proc,necromancy_set](int $which, int $state)
+switch_int ($which) {
+    case 1 : %necromancy_raise_fisher = $state;
+    case 2 : %necromancy_raise_healer = $state;
+    case 3 : %necromancy_raise_fighter = $state;
+}
+
+// ---- the page ----
+
+[if_button,prayer:necromancy_switch]
+if_settab(necromancy, ^tab_prayer);
+
+[if_button,necromancy:prayer_switch]
+if_settab(prayer, ^tab_prayer);
+
+[if_button,necromancy:raise_fisher]
+if_close;
+if (p_finduid(uid) = true) {
+    @necromancy_toggle(1);
+}
+%necromancy_raise_fisher = %necromancy_raise_fisher;
+
+[if_button,necromancy:raise_healer]
+if_close;
+if (p_finduid(uid) = true) {
+    @necromancy_toggle(2);
+}
+%necromancy_raise_healer = %necromancy_raise_healer;
+
+[if_button,necromancy:raise_fighter]
+if_close;
+if (p_finduid(uid) = true) {
+    @necromancy_toggle(3);
+}
+%necromancy_raise_fighter = %necromancy_raise_fighter;
+
+// ---- raising and letting go ----
+
+[label,necromancy_toggle](int $which)
+p_clearpendingaction;
+if (~necromancy_is_on($which) = true) {
+    sound_synth(cancel_prayer, 1, 0);
+    ~necromancy_dismiss;
+    mes("You let your helper go back to the dead.");
+    return;
+}
+if (stat(prayer) < 1) {
+    ~necromancy_set($which, ^false);
+    sound_synth(prayer_off, 1, 0);
+    mes("You need to recharge your prayer at an altar.");
+    return;
+}
+def_int $level = ~necromancy_level($which);
+if (stat_base(prayer) < $level) {
+    ~necromancy_set($which, ^false);
+    sound_synth(prayer_off, 1, 0);
+    ~mesbox("You need a @dbl@Prayer level of <tostring($level)> to use <~necromancy_prayer_name($which)>.");
+    return;
+}
+if (npc_finduid(%follower_uid) = true) {
+    if (npc_category ! necromancy_helper) {
+        ~necromancy_set($which, ^false);
+        mes("You already have a follower.");
+        return;
+    }
+}
+// one helper at a time: the one you have goes back first
+~necromancy_dismiss;
+def_coord $at = map_findsquare(coord, 1, 2, ^map_findsquare_lineofwalk);
+if ($at = null) {
+    $at = coord;
+}
+npc_add($at, ~necromancy_helper_type($which), ^max_32bit_int);
+%follower_uid = npc_uid;
+%necromancy_owner = uid;
+%npc_attacking_uid = uid;
+npc_setmode(playerfollow);
+~necromancy_set($which, ^true);
+%necromancy_drain_counter = 0;
+if (gettimer(necromancy_drain) < 1) {
+    settimer(necromancy_drain, 5);
+}
+if (npc_param(defend_sound) ! null) {
+    sound_synth(npc_param(defend_sound), 1, 0);
+}
+switch_int ($which) {
+    case 1 : mes("You call on the dead. A zombie shambles up beside you.");
+    case 2 : mes("You call on the dead. A ghost drifts up out of the ground.");
+    case 3 : mes("You call on the dead. A skeleton claws its way up beside you.");
+}
+
+// whether %follower_uid is one of our helpers; leaves it as the active npc if so
+[proc,necromancy_helper_out]()(boolean)
+if (npc_finduid(%follower_uid) = false) {
+    return(false);
+}
+if (npc_category ! necromancy_helper) {
+    return(false);
+}
+return(true);
+
+// the helper goes, and every necromancy prayer is off
+[proc,necromancy_dismiss]
+if (npc_finduid(%follower_uid) = true) {
+    if (npc_category = necromancy_helper) {
+        npc_del;
+        %follower_uid = null;
+    }
+}
+~necromancy_clear;
+
+// every necromancy prayer off, without touching the helper
+[proc,necromancy_clear]
+%necromancy_raise_fisher = ^false;
+%necromancy_raise_healer = ^false;
+%necromancy_raise_fighter = ^false;
+%necromancy_drain_counter = 0;
+cleartimer(necromancy_drain);
+
+// ---- the drain ----
+
+// the prayer book's own sums (see [timer,prayer_drain]), on a counter of our own
+[timer,necromancy_drain]
+def_int $which = ~necromancy_active;
+if ($which = 0) {
+    cleartimer(necromancy_drain);
+    return;
+}
+// gone without us: logged out and back, died, or destroyed
+if (~necromancy_helper_out = false) {
+    ~necromancy_clear;
+    return;
+}
+if (stat(prayer) = 0) {
+    @necromancy_out_of_points;
+}
+%necromancy_drain_counter = calc(~necromancy_drain_rate($which) * 5 + max(%necromancy_drain_counter, 0));
+def_int $resistance = max(%prayer_drain_resistance, 60);
+if (%necromancy_drain_counter >= $resistance) {
+    def_int $points = divide(%necromancy_drain_counter, $resistance);
+    %necromancy_drain_counter = sub(%necromancy_drain_counter, multiply($resistance, $points));
+    stat_sub(prayer, $points, 0);
+    if (stat(prayer) = 0) {
+        @necromancy_out_of_points;
+    }
+}
+if ($which = 1) {
+    // a boost wears down, so keep putting it back while the fisher is out
+    stat_boost(fishing, ^necromancy_fishing_boost, 0);
+}
+
+[label,necromancy_out_of_points]
+sound_synth(prayer_drain, 1, 0);
+mes("Your prayer runs dry, and your helper sinks back into the ground.");
+~necromancy_dismiss;
+
+// ---- talking to a helper ----
+
+[opnpc1,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It pays you no attention.");
+    return;
+}
+switch_npc (npc_type) {
+    case necromancy_healer : @necromancy_healer_chat;
+    case necromancy_fisher :
+        ~chatnpc("<p,neutral>Fiiish. I can smell the fish from here.");
+    case necromancy_fighter :
+        ~chatnpc("<p,angry>Point me at something and I'll break it.");
+}
+def_int $option = ~p_choice2("Keep helping me.", 1, "Go back to rest.", 2);
+if ($option = 2) {
+    ~chatplayer("<p,neutral>Go back to rest.");
+    ~necromancy_dismiss;
+    mes("Your helper sinks back into the ground.");
+    return;
+}
+~chatplayer("<p,neutral>Keep helping me.");
+
+[label,necromancy_healer_chat]
+~chatnpc("<p,neutral>Ooooh. You called for me?");
+def_int $option = ~p_choice2("Heal me.", 1, "Go back to rest.", 2);
+if ($option = 2) {
+    ~chatplayer("<p,neutral>Go back to rest.");
+    ~necromancy_dismiss;
+    mes("The ghost fades away.");
+    return;
+}
+~chatplayer("<p,neutral>Heal me.");
+if (%necromancy_heal_ready > map_clock) {
+    ~chatnpc("<p,sad>I need a little longer to gather my strength.");
+    return;
+}
+if (stat(hitpoints) >= stat_base(hitpoints)) {
+    ~chatnpc("<p,neutral>You look well enough to me.");
+    return;
+}
+%necromancy_heal_ready = add(map_clock, ^necromancy_heal_cooldown);
+stat_heal(hitpoints, 0, ^necromancy_heal_percent);
+sound_synth(heal, 1, 0);
+~chatnpc("<p,happy>There. Feel the cold leave your bones.");
+
+[opnpc3,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It isn't yours to send away.");
+    return;
+}
+~necromancy_dismiss;
+mes("Your helper sinks back into the ground.");
