@@ -1,13 +1,42 @@
 # <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
-# the helpers: a zombie that helps you fish, a ghost that heals, a skeleton that fights
-npc auto necromancy_fisher
-npc auto necromancy_healer
-npc auto necromancy_fighter
-# the three necromancy prayers, one toggle each, as the prayer book's own prayer0-14
-varp auto necromancy_raise_fisher
-varp auto necromancy_raise_healer
-varp auto necromancy_raise_fighter
+# the helpers, one per prayer
+npc auto necromancy_grave_rat
+npc auto necromancy_hearth_shade
+npc auto necromancy_drowned_fisher
+npc auto necromancy_woodsmans_wake
+npc auto necromancy_pack_of_bones
+npc auto necromancy_barrow_delver
+npc auto necromancy_restless_step
+npc auto necromancy_mourners_touch
+npc auto necromancy_rattling_guard
+npc auto necromancy_carrion_lure
+npc auto necromancy_cold_forge
+npc auto necromancy_pale_fingers
+npc auto necromancy_grave_champion
+npc auto necromancy_nightshade
+npc auto necromancy_gravedigger
+# which prayer is on, and a lit button for each, as the prayer book's own prayer0-14
+varp auto necromancy_active
+varp auto necromancy_on_grave_rat
+varp auto necromancy_on_hearth_shade
+varp auto necromancy_on_drowned_fisher
+varp auto necromancy_on_woodsmans_wake
+varp auto necromancy_on_pack_of_bones
+varp auto necromancy_on_barrow_delver
+varp auto necromancy_on_restless_step
+varp auto necromancy_on_mourners_touch
+varp auto necromancy_on_rattling_guard
+varp auto necromancy_on_carrion_lure
+varp auto necromancy_on_cold_forge
+varp auto necromancy_on_pale_fingers
+varp auto necromancy_on_grave_champion
+varp auto necromancy_on_nightshade
+varp auto necromancy_on_gravedigger
 # drain, kept apart from the prayer book's so its scripts are untouched
 varp auto necromancy_drain_counter
-# when the healer can heal again
+# cooldowns
 varp auto necromancy_heal_ready
+varp auto necromancy_strength_ready
+varp auto necromancy_last_coord
+# the packhound's three slots: perm, so a load survives a logout and comes back with the hound
+inv auto necromancy_pack

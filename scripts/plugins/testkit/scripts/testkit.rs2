@@ -30,6 +30,16 @@ npc_heropoints($amount);
 npc_queue(2, $amount, 0);
 mes("npchurt ok");
 
+// The nearest npc of a type attacks you, as if it were aggressive: for testing fights it starts.
+[debugproc,npcaggro](npc $type)
+if (npc_find(coord, $type, 30, ^vis_off) = false) {
+    mes("npcaggro: no <nc_name($type)> within 30 tiles");
+    return;
+}
+%npc_aggressive_player = uid;
+npc_setmode(opplayer2);
+mes("npcaggro ok");
+
 // Restore hitpoints and prayer, so a long boss scenario does not end in a death.
 [debugproc,heal]
 stat_heal(hitpoints, 0, 100);
@@ -58,3 +68,13 @@ if (p_finduid(uid) = false) {
 }
 ~initalltabs;
 mes("tabs ok");
+
+// Lose hitpoints, so a scenario can check what heals them.
+[debugproc,hurt](int $amount)
+stat_sub(hitpoints, $amount, 0);
+mes("hurt ok");
+
+// Empty the run energy bar, so a scenario can check what restores it.
+[debugproc,tire]
+healenergy(-10000);
+mes("tire ok");

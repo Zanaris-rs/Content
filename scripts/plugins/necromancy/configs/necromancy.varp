@@ -1,16 +1,80 @@
-// Temp, like the prayer book's own toggles: a helper never outlives the session. The toggles are
-// sent to the client, which lights their buttons, and are unprotected, as prayer0-14 are.
-[necromancy_raise_fisher]
+// Which prayer is on, and every button's light. Temp, like the prayer book's own toggles: a helper
+// never outlives the session. The fifteen toggles only mirror %necromancy_active for the buttons; they
+// are sent to the client, which lights them, and are unprotected, as prayer0-14 are.
+[necromancy_active]
+scope=temp
+
+[necromancy_on_grave_rat]
 scope=temp
 transmit=yes
 protect=no
 
-[necromancy_raise_healer]
+[necromancy_on_hearth_shade]
 scope=temp
 transmit=yes
 protect=no
 
-[necromancy_raise_fighter]
+[necromancy_on_drowned_fisher]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_woodsmans_wake]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_pack_of_bones]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_barrow_delver]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_restless_step]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_mourners_touch]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_rattling_guard]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_carrion_lure]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_cold_forge]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_pale_fingers]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_grave_champion]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_nightshade]
+scope=temp
+transmit=yes
+protect=no
+
+[necromancy_on_gravedigger]
 scope=temp
 transmit=yes
 protect=no
@@ -18,5 +82,14 @@ protect=no
 [necromancy_drain_counter]
 scope=temp
 
+// when the mourning ghost can heal again, and the restless spirit lend strength again
 [necromancy_heal_ready]
 scope=temp
+
+[necromancy_strength_ready]
+scope=temp
+
+// where the helper was at the last drain tick: where a pack falls if its owner dies
+[necromancy_last_coord]
+scope=temp
+type=coord

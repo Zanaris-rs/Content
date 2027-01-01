@@ -28,9 +28,11 @@ if (%follower_uid ! npc_uid) {
     npc_del;
     return;
 }
-// catch up after a teleport, or if it has fallen far behind
-if (coordz(npc_coord) ! coordz(coord) | distance(npc_coord, coord) > 8) {
-    def_coord $at = map_findsquare(coord, 1, 2, ^map_findsquare_lineofwalk);
+// catch up after its owner teleports or climbs. The engine walks it, runs it to keep up, and puts it
+// beside its owner if a wall shuts it out (npc config follower=yes), so this is only for a level or
+// a long way.
+if (coordy(npc_coord) ! coordy(coord) | distance(npc_coord, coord) > 12) {
+    def_coord $at = map_findsquare(coord, 1, 1, ^map_findsquare_lineofwalk);
     if ($at = null) {
         $at = coord;
     }
@@ -39,16 +41,35 @@ if (coordz(npc_coord) ! coordz(coord) | distance(npc_coord, coord) > 8) {
     return;
 }
 if (npc_getmode = opnpc2) {
+    // a fight it can't get to: no swing for a while, so it gives that monster up for a time and
+    // comes back to its owner
+    if (add(%necromancy_fight_clock, 12) > map_clock) {
+        return;
+    }
+    %necromancy_skip = %necromancy_target;
+    %necromancy_skip_until = add(map_clock, 25);
+    npc_setmode(playerfollow);
     return;
 }
-// a fight its owner is in
+// a fight its owner is in. The bloated corpse doesn't join it: it turns every monster fighting
+// its owner onto itself, and fights back once struck.
+def_boolean $lure = false;
+if (npc_type = necromancy_carrion_lure) {
+    $lure = true;
+}
 npc_huntall(coord, 8, 0);
 while (.npc_findnext = true) {
-    if (.npc_category ! necromancy_helper & .npc_uid ! npc_uid) {
+    if (.npc_category ! necromancy_helper & .npc_uid ! npc_uid & .npc_stat(hitpoints) > 0) {
         if (.%npc_aggressive_player = uid | .%npc_attacking_uid = uid) {
             if (add(.%npc_lastcombat, 8) > map_clock | .npc_getmode = opplayer2 | .npc_getmode = applayer2) {
-                npc_setmode(opnpc2);
-                return;
+                if ($lure = false) {
+                    if (.npc_uid ! %necromancy_skip | %necromancy_skip_until < map_clock) {
+                        @necromancy_engage;
+                    }
+                } else if (.npc_getmode ! opnpc2) {
+                    .%necromancy_hit_from = npc_uid;
+                    .npc_setmode(opnpc2);
+                }
             }
         }
     }
@@ -56,6 +77,12 @@ while (.npc_findnext = true) {
 if (npc_getmode ! playerfollow) {
     npc_setmode(playerfollow);
 }
+
+// the helper takes on .npc
+[label,necromancy_engage]
+%necromancy_target = .npc_uid;
+%necromancy_fight_clock = map_clock;
+npc_setmode(opnpc2);
 
 // ---- a helper strikes ----
 
@@ -72,6 +99,7 @@ if (%npc_action_delay > map_clock) {
     return;
 }
 %npc_action_delay = add(map_clock, npc_param(attackrate));
+%necromancy_fight_clock = map_clock;
 npc_anim(npc_param(attack_anim), 0);
 if (npc_param(attack_sound) ! null) {
     ~sound_area(npc_param(attack_sound), 0, npc_coord, 5);
@@ -154,7 +182,7 @@ if (npc_stat(hitpoints) > 0) {
     }
     // fight back if it isn't already fighting
     if (npc_getmode ! opnpc2 & .npc_finduid(%necromancy_hit_from) = true) {
-        npc_setmode(opnpc2);
+        @necromancy_engage;
     }
     return;
 }
@@ -171,10 +199,7 @@ if (npc_param(death_sound) ! null) {
 // the owner's side runs as their own queued script: an npc script can't change a player's varps
 if (finduid(%necromancy_owner) = true) {
     if (%follower_uid = npc_uid) {
-        def_int $which = 3;
-        if (npc_type = necromancy_fisher) $which = 1;
-        if (npc_type = necromancy_healer) $which = 2;
-        queue(necromancy_helper_lost, 0, $which);
+        queue(necromancy_helper_lost, 0, ~necromancy_pack_coord(npc_coord));
     }
 }
 // gone once it has fallen
@@ -183,11 +208,14 @@ npc_queue(18, 0, 3);
 [ai_queue18,_necromancy_helper]
 npc_del;
 
-[queue,necromancy_helper_lost](int $which)
+// the owner's side of a helper's death: anything the packhound carried falls where it fell
+[queue,necromancy_helper_lost](int $packed)
+def_int $which = %necromancy_active;
 %follower_uid = null;
+if ($which = 5) {
+    ~necromancy_pack_drop(~necromancy_unpack_coord($packed));
+}
 ~necromancy_clear;
-switch_int ($which) {
-    case 1 : mes("Your zombie falls apart, and the prayer fades.");
-    case 2 : mes("Your ghost is torn away, and the prayer fades.");
-    case 3 : mes("Your skeleton falls to pieces, and the prayer fades.");
+if ($which > 0) {
+    mes(~necromancy_lost_message($which));
 }

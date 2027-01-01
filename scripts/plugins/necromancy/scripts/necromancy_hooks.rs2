@@ -1,0 +1,14 @@
+// Uses of the plugin hooks. Each [proc,necromancy_<hook>] is found by the generator and called from
+// the hook's dispatcher, guarded by ^plugin_necromancy_enabled - no core script names this plugin.
+
+// npc_death: runs after every npc death. The active npc is the one that died; npc_coord still reads
+// its tile. If its killer has a gravedigger out, the gravedigger buries the bones a tick later,
+// once the death script's drop table has put them down.
+[proc,necromancy_npc_death]
+if (npc_findhero = ^false) {
+    return;
+}
+if (%necromancy_active ! 15) {
+    return;
+}
+queue(necromancy_gravedig, 1, ~necromancy_pack_coord(npc_coord));

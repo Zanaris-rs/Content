@@ -18,3 +18,7 @@ def_int $kharzul_on = ^plugin_kharzul_enabled;
 if ($kharzul_on = 1) {
     ~kharzul_npc_death;
 }
+def_int $necromancy_on = ^plugin_necromancy_enabled;
+if ($necromancy_on = 1) {
+    ~necromancy_npc_death;
+}

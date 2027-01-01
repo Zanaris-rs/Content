@@ -49,15 +49,12 @@
 ^mossgrave_scale_drop_rate = 20
 
 // necromancy settings - set in plugins.json under settings.necromancy
-^necromancy_fisher_level = 10
-^necromancy_healer_level = 25
-^necromancy_fighter_level = 35
-^necromancy_fisher_drain = 3
-^necromancy_healer_drain = 6
-^necromancy_fighter_drain = 12
+^necromancy_skill_boost = 3
 ^necromancy_heal_percent = 10
 ^necromancy_heal_cooldown = 100
-^necromancy_fishing_boost = 3
+^necromancy_energy_restore = 50
+^necromancy_strength_burst = 1000
+^necromancy_strength_cooldown = 200
 
 // timber settings - set in plugins.json under settings.timber
 ^timber_normal_fell_chance = 4
