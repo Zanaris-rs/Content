@@ -1,0 +1,40 @@
+// Recolours of existing models, so nothing has to be imported or re-rigged.
+[grizzled_pelt]
+name=Grizzled pelt
+desc=Thick grey fur. A needle and some thread would make something of it.
+cost=300
+model=inv_cowhide
+2dxof=-1
+2dyof=-2
+2dzoom=1190
+2dyan=116
+2dxan=440
+weight=2lb
+
+// A little better than a team cape, worse than any cape a quest gives. No offence at all.
+[grizzled_cape]
+name=Grizzled cape
+desc=Bearskin, stitched with more care than skill.
+cost=1500
+model=inv_cloak
+recol1s=8386
+recol1d=14729
+recol2s=31649
+recol2d=10565
+recol3s=15360
+recol3d=14729
+2dxof=3
+2dyof=6
+2dzoom=2140
+2dyan=948
+2dxan=400
+iop2=Wear
+wearpos=back
+manwear=man_torsoextra_cloak,0
+womanwear=woman_torsoextra_cloak,0
+weight=2lb
+param=stabdefence,3
+param=slashdefence,3
+param=crushdefence,3
+param=magicdefence,1
+param=rangedefence,3

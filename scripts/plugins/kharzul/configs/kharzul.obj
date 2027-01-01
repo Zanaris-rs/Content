@@ -1,0 +1,42 @@
+// The cape is a recolour of an existing model; the sigil is imported from the 377 revision.
+[ashen_cape]
+name=Ashen cape
+desc=Woven from the ash of a demon who refused to stay dead.
+cost=60000
+members=yes
+model=inv_cloak
+recol1s=8386
+recol1d=9513
+recol2s=31649
+recol2d=32130
+recol3s=15360
+recol3d=9513
+2dxof=3
+2dyof=6
+2dzoom=2140
+2dyan=948
+2dxan=400
+iop2=Wear
+wearpos=back
+manwear=man_torsoextra_cloak,0
+womanwear=woman_torsoextra_cloak,0
+weight=1lb
+param=stabdefence,4
+param=slashdefence,4
+param=crushdefence,4
+param=magicdefence,6
+param=rangedefence,4
+param=prayerbonus,2
+
+[ashen_sigil]
+name=Ashen sigil
+desc=Warm to the touch, however long it has been out of the fire.
+cost=1000
+members=yes
+// the Demonic sigil from Shadow of the Storm, imported from the 377 revision
+model=plugin_ashen_sigil
+2dzoom=1340
+2dyan=684
+2dxan=344
+iop1=Inspect
+weight=15g

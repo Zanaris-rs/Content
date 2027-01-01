@@ -1,0 +1,186 @@
+// One trigger per prayer button on the Necromancy page. Each toggles its prayer, then
+// sends every button's state back, since the client flips a toggle before the server answers.
+
+[if_button,necromancy:grave_rat]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(1);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:hearth_shade]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(2);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:drowned_fisher]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(3);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:woodsmans_wake]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(4);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:pack_of_bones]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(5);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:barrow_delver]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(6);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:restless_step]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(7);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:mourners_touch]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(8);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:rattling_guard]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(9);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:carrion_lure]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(10);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:cold_forge]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(11);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:pale_fingers]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(12);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:grave_champion]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(13);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:nightshade]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(14);
+}
+~necromancy_sync_buttons;
+
+[if_button,necromancy:gravedigger]
+if_close;
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle(15);
+}
+~necromancy_sync_buttons;
+
+// every button lit to match the one prayer that is on
+[proc,necromancy_sync_buttons]
+def_int $on = %necromancy_active;
+if ($on = 1) {
+    %necromancy_on_grave_rat = ^true;
+} else {
+    %necromancy_on_grave_rat = ^false;
+}
+if ($on = 2) {
+    %necromancy_on_hearth_shade = ^true;
+} else {
+    %necromancy_on_hearth_shade = ^false;
+}
+if ($on = 3) {
+    %necromancy_on_drowned_fisher = ^true;
+} else {
+    %necromancy_on_drowned_fisher = ^false;
+}
+if ($on = 4) {
+    %necromancy_on_woodsmans_wake = ^true;
+} else {
+    %necromancy_on_woodsmans_wake = ^false;
+}
+if ($on = 5) {
+    %necromancy_on_pack_of_bones = ^true;
+} else {
+    %necromancy_on_pack_of_bones = ^false;
+}
+if ($on = 6) {
+    %necromancy_on_barrow_delver = ^true;
+} else {
+    %necromancy_on_barrow_delver = ^false;
+}
+if ($on = 7) {
+    %necromancy_on_restless_step = ^true;
+} else {
+    %necromancy_on_restless_step = ^false;
+}
+if ($on = 8) {
+    %necromancy_on_mourners_touch = ^true;
+} else {
+    %necromancy_on_mourners_touch = ^false;
+}
+if ($on = 9) {
+    %necromancy_on_rattling_guard = ^true;
+} else {
+    %necromancy_on_rattling_guard = ^false;
+}
+if ($on = 10) {
+    %necromancy_on_carrion_lure = ^true;
+} else {
+    %necromancy_on_carrion_lure = ^false;
+}
+if ($on = 11) {
+    %necromancy_on_cold_forge = ^true;
+} else {
+    %necromancy_on_cold_forge = ^false;
+}
+if ($on = 12) {
+    %necromancy_on_pale_fingers = ^true;
+} else {
+    %necromancy_on_pale_fingers = ^false;
+}
+if ($on = 13) {
+    %necromancy_on_grave_champion = ^true;
+} else {
+    %necromancy_on_grave_champion = ^false;
+}
+if ($on = 14) {
+    %necromancy_on_nightshade = ^true;
+} else {
+    %necromancy_on_nightshade = ^false;
+}
+if ($on = 15) {
+    %necromancy_on_gravedigger = ^true;
+} else {
+    %necromancy_on_gravedigger = ^false;
+}

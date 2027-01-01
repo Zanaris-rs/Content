@@ -1,0 +1,122 @@
+// Gurgle, the river troll.
+//   club   - adjacent only, crush
+//   stone  - when his target is out of reach he throws a river stone, then closes in
+//   snatch - one swing in five, if you carry raw fish he takes one and eats it, healing.
+//            Without fish it is a plain club. Bank your catch before you fight him.
+
+[ai_spawn,gurgle]
+%gurgle_next = 0;
+
+[ai_queue1,gurgle] ~npc_default_retaliate_ap;
+
+[ai_applayer2,gurgle]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+if (npc_range(coord) > 1) {
+    ~gurgle_stone;
+}
+npc_setmode(opplayer2);
+
+[ai_opplayer2,gurgle]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+def_int $attack = %gurgle_next;
+%gurgle_next = 0;
+if ($attack = 0) {
+    $attack = 1;
+    if (random(5) = 0) {
+        $attack = 2;
+    }
+}
+if ($attack = 3) {
+    ~gurgle_stone;
+    return;
+}
+if ($attack = 2 & ~gurgle_snatch = true) {
+    return;
+}
+anim(%com_defendanim, 0);
+npc_anim(npc_param(attack_anim), 0);
+~npc_meleeattack;
+
+[proc,gurgle_stone]
+npc_anim(npc_param(attack_anim), 0);
+def_int $duration = ~player_projectile(npc_coord, coord, uid, troll_rock_travel, 60, 31, 25, 16, -5, 64, 10);
+def_int $damage = 0;
+if (randominc(~npc_ranged_attack_roll) > randominc(~player_defence_roll_specific(^ranged_style))) {
+    def_int $maxhit = ^gurgle_stone_maxhit;
+    $damage = randominc($maxhit);
+}
+if (~check_protect_prayer(^ranged_style) = true) {
+    $damage = 0;
+}
+mes("Gurgle hurls a river stone at you!");
+queue(combat_damage_player, calc($duration / 30), $damage);
+queue*(playerhit_n_retaliate, calc($duration / 30))(npc_uid);
+~npc_set_attack_vars;
+%npc_action_delay = add(map_clock, npc_param(attackrate));
+
+// true if he found a fish to steal
+[proc,gurgle_snatch]()(boolean)
+def_obj $fish = ~gurgle_find_fish;
+if ($fish = null) {
+    return(false);
+}
+npc_anim(npc_param(attack_anim), 0);
+inv_del(inv, $fish, 1);
+def_string $stolen = ~add_article(lowercase(oc_name($fish)));
+mes("Gurgle snatches <$stolen> from your pack and gulps it down!");
+def_int $heal = ^gurgle_snatch_heal;
+npc_statheal(hitpoints, $heal, 0);
+~npc_set_attack_vars;
+%npc_action_delay = add(map_clock, npc_param(attackrate));
+return(true);
+
+// the first raw fish in the pack, best first: he knows what is worth stealing
+[proc,gurgle_find_fish]()(obj)
+if (inv_total(inv, raw_shark) > 0) return(raw_shark);
+if (inv_total(inv, raw_swordfish) > 0) return(raw_swordfish);
+if (inv_total(inv, raw_lobster) > 0) return(raw_lobster);
+if (inv_total(inv, raw_bass) > 0) return(raw_bass);
+if (inv_total(inv, raw_tuna) > 0) return(raw_tuna);
+if (inv_total(inv, raw_salmon) > 0) return(raw_salmon);
+if (inv_total(inv, raw_pike) > 0) return(raw_pike);
+if (inv_total(inv, raw_cod) > 0) return(raw_cod);
+if (inv_total(inv, raw_trout) > 0) return(raw_trout);
+if (inv_total(inv, raw_mackerel) > 0) return(raw_mackerel);
+if (inv_total(inv, raw_herring) > 0) return(raw_herring);
+if (inv_total(inv, raw_sardine) > 0) return(raw_sardine);
+if (inv_total(inv, raw_anchovies) > 0) return(raw_anchovies);
+if (inv_total(inv, raw_shrimp) > 0) return(raw_shrimp);
+return(null);
+
+[ai_queue3,gurgle]
+gosub(npc_death);
+def_coord $coord = npc_coord;
+if (npc_findhero = ^false) {
+    return;
+}
+if (finduid(uid) = true) {
+    queue(gurgle_kill, 0, 0);
+}
+~gurgle_drops($coord);
+
+[queue,gurgle_kill]
+%gurgle_kills = add(%gurgle_kills, 1);
+mes("Your Gurgle kill count is: <tostring(%gurgle_kills)>.");

@@ -1,0 +1,212 @@
+// Kharzul, the Ash Fiend.
+//
+// Three attacks, chosen at random each swing (the phase shifts the odds):
+//   melee      - adjacent only; Protect from Melee works as on any npc
+//   fire volley - a fire wave at everyone within 10 tiles; Protect from Magic blocks it outright
+//   ash fall    - marks the tile each nearby player stands on; three ticks later it lands, and
+//                 hurts whoever is still there. Move and it misses. An ashen sigil halves it.
+//
+// At ^kharzul_enrage_percent of his hitpoints he enrages once: two cinder spawn break loose and
+// drift back to him, healing him if they arrive. He attacks faster and favours ash fall after.
+//
+// He is force-multi (npc_forcemulti), so a group can fight him and a player can switch to the
+// spawn mid-fight, wherever he is placed.
+
+[ai_spawn,kharzul]
+%kharzul_phase = 0;
+%kharzul_next = 0;
+
+[ai_queue1,kharzul] ~npc_default_retaliate_ap;
+
+[ai_queue2,kharzul]
+~npc_default_damage(last_int);
+if (npc_stat(hitpoints) > 0 & %kharzul_phase = 0) {
+    def_int $percent = ^kharzul_enrage_percent;
+    if (npc_stat(hitpoints) <= scale($percent, 100, npc_basestat(hitpoints))) {
+        ~kharzul_enrage;
+    }
+}
+
+// a cinder spawn reached him: last_int is how much it restores
+[ai_queue6,kharzul]
+npc_statheal(hitpoints, last_int, 0);
+spotanim_npc(smokepuff_large, 92, 0);
+
+[ai_applayer2,kharzul]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+// out of melee reach: use a ranged attack, then close in, as the King Black Dragon does
+if (npc_range(coord) > 1) {
+    ~kharzul_ranged_attack;
+}
+npc_sethuntmode(kharzul_melee);
+npc_setmode(opplayer2);
+
+[ai_opplayer2,kharzul]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+~kharzul_attack;
+npc_sethuntmode(kharzul);
+
+[proc,kharzul_attack]
+def_int $attack = %kharzul_next;
+%kharzul_next = 0;
+if ($attack = 0) {
+    def_int $roll = random(100);
+    if (%kharzul_phase = 0) {
+        // calm: 60 melee, 25 volley, 15 ash fall
+        if ($roll < 60) {
+            $attack = 1;
+        } else if ($roll < 85) {
+            $attack = 2;
+        } else {
+            $attack = 3;
+        }
+    } else {
+        // enraged: 40 melee, 25 volley, 35 ash fall
+        if ($roll < 40) {
+            $attack = 1;
+        } else if ($roll < 65) {
+            $attack = 2;
+        } else {
+            $attack = 3;
+        }
+    }
+}
+if ($attack = 2) {
+    ~kharzul_volley;
+} else if ($attack = 3) {
+    ~kharzul_ashfall;
+} else {
+    ~kharzul_melee;
+}
+
+[proc,kharzul_ranged_attack]
+def_int $attack = %kharzul_next;
+%kharzul_next = 0;
+if ($attack = 3 | ($attack ! 2 & random(2) = 0)) {
+    ~kharzul_ashfall;
+} else {
+    ~kharzul_volley;
+}
+
+// attackrate is 5; enraged, he swings every 4
+[proc,kharzul_attack_delay]()(int)
+if (%kharzul_phase = 1) {
+    return(4);
+}
+return(npc_param(attackrate));
+
+[proc,kharzul_melee]
+anim(%com_defendanim, 0);
+npc_anim(npc_param(attack_anim), 0);
+sound_synth(npc_param(attack_sound), 1, 0);
+~npc_meleeattack;
+%npc_action_delay = add(map_clock, ~kharzul_attack_delay);
+
+[proc,kharzul_volley]
+npc_anim(npc_param(attack_anim), 0);
+sound_synth(dragonbreath, 1, 0);
+def_coord $from = movecoord(npc_coord, 1, 0, 1); // the middle of a 3x3 npc
+def_int $maxhit = ^kharzul_volley_maxhit;
+huntall(npc_coord, 10, ^vis_lineofsight);
+while (huntnext = true) {
+    def_int $duration = ~player_projectile($from, coord, uid, firewave_travel, 110, 31, 30, 16, -5, 64, 10);
+    spotanim_pl(firewave_impact, 124, $duration);
+
+    def_int $damage = 0;
+    if (randominc(~npc_magic_attack_roll) > randominc(~player_defence_roll_specific(^magic_style))) {
+        $damage = randominc($maxhit);
+    }
+    if (~check_protect_prayer(^magic_style) = true) {
+        $damage = 0;
+        mes("Your prayer shields you from Kharzul's flames.");
+    } else {
+        mes("Kharzul hurls a wave of fire at you!");
+    }
+    queue(combat_damage_player, calc($duration / 30), $damage);
+    queue*(playerhit_n_retaliate, calc($duration / 30))(npc_uid);
+    ~npc_set_attack_vars;
+}
+%npc_action_delay = add(map_clock, ~kharzul_attack_delay);
+
+[proc,kharzul_ashfall]
+npc_anim(npc_param(attack_anim), 0);
+huntall(npc_coord, 10, ^vis_lineofsight);
+while (huntnext = true) {
+    spotanim_map(smokepuff, coord, 0, 0);
+    mes("Ash begins to fall around you...");
+    queue*(kharzul_ashfall_land, 3)(coord);
+    ~npc_set_attack_vars;
+}
+%npc_action_delay = add(map_clock, ~kharzul_attack_delay);
+
+// Runs on the player, three ticks after the warning. $target is where they stood then.
+[queue,kharzul_ashfall_land](coord $target)
+spotanim_map(zamorak_flame, $target, 0, 0);
+if (coord ! $target) {
+    mes("You step clear of the falling ash.");
+    return;
+}
+def_int $maxhit = ^kharzul_ashfall_maxhit;
+def_int $damage = randominc($maxhit);
+if (inv_total(inv, ashen_sigil) > 0) {
+    $damage = divide($damage, 2);
+    mes("Your ashen sigil flares, and the falling ash parts around you.");
+} else {
+    mes("Burning ash rains down on you!");
+}
+queue(damage_player, 0, $damage);
+
+[proc,kharzul_enrage]
+%kharzul_phase = 1;
+npc_say("The ash remembers!");
+spotanim_npc(smokepuff_huge, 92, 0);
+huntall(npc_coord, 12, ^vis_off);
+while (huntnext = true) {
+    mes("Kharzul roars. Cinders break loose from him and begin drifting back!");
+}
+.npc_add(map_findsquare(npc_coord, 3, 5, ^map_findsquare_lineofwalk), kharzul_spawn, 300);
+.npc_add(map_findsquare(npc_coord, 3, 5, ^map_findsquare_lineofwalk), kharzul_spawn, 300);
+
+[ai_queue3,kharzul]
+gosub(npc_death);
+def_coord $coord = npc_coord;
+
+// leftover cinders go out with him
+npc_huntall($coord, 16, ^vis_off);
+while (.npc_findnext = true) {
+    if (.npc_type = kharzul_spawn) {
+        .npc_del;
+    }
+}
+
+if (npc_findhero = ^false) {
+    return;
+}
+// npc_findhero sets the active player at runtime, but the compiler cannot see it (the command
+// returns int), so finduid claims the pointer explicitly - the idiom count_draynor uses
+if (finduid(uid) = true) {
+    queue(kharzul_kill, 0, 0);
+}
+~kharzul_drops($coord);
+
+[queue,kharzul_kill]
+%kharzul_kills = add(%kharzul_kills, 1);
+mes("Your Kharzul kill count is: <tostring(%kharzul_kills)>.");

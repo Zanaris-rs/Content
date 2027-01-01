@@ -1,0 +1,3 @@
+// QA: forces the next attack (1 swipe, 2 maul). See ::~grizzlemaw_next.
+[grizzlemaw_next]
+type=int

@@ -1,0 +1,18 @@
+// Maples sat between willows (67.5 xp) and yews with barely more xp a log and half the rate,
+// so nobody cut them. A quarter more success at every axe makes the 100 xp log a real step up
+// from willows without touching yews or magics, where the money is.
+[dbrow maple_tree_table]
+- data=successchance,bronze_axe,8,25
+- data=successchance,iron_axe,12,37
+- data=successchance,steel_axe,16,50
+- data=successchance,black_axe,18,56
+- data=successchance,mithril_axe,20,62
+- data=successchance,adamant_axe,24,75
+- data=successchance,rune_axe,28,87
++ data=successchance,bronze_axe,10,31
++ data=successchance,iron_axe,15,46
++ data=successchance,steel_axe,20,62
++ data=successchance,black_axe,22,70
++ data=successchance,mithril_axe,25,78
++ data=successchance,adamant_axe,30,94
++ data=successchance,rune_axe,35,109

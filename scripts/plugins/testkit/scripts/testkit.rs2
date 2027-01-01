@@ -17,3 +17,64 @@ mes("runemysteries=<tostring(%runemysteries)>");
 
 [debugproc,invcount](namedobj $obj)
 mes("count=<tostring(inv_total(inv, $obj))>");
+
+// Damage the nearest npc of a type as if you had hit it: its own damage, phase and death scripts
+// run, and you are credited with the kill. For testing what happens at a hitpoint threshold
+// without fighting your way there.
+[debugproc,npchurt](npc $type, int $amount)
+if (npc_find(coord, $type, 30, ^vis_off) = false) {
+    mes("npchurt: no <nc_name($type)> within 30 tiles");
+    return;
+}
+npc_heropoints($amount);
+npc_queue(2, $amount, 0);
+mes("npchurt ok");
+
+// The nearest npc of a type attacks you, as if it were aggressive: for testing fights it starts.
+[debugproc,npcaggro](npc $type)
+if (npc_find(coord, $type, 30, ^vis_off) = false) {
+    mes("npcaggro: no <nc_name($type)> within 30 tiles");
+    return;
+}
+%npc_aggressive_player = uid;
+npc_setmode(opplayer2);
+mes("npcaggro ok");
+
+// Restore hitpoints and prayer, so a long boss scenario does not end in a death.
+[debugproc,heal]
+stat_heal(hitpoints, 0, 100);
+stat_heal(prayer, 0, 100);
+mes("heal ok");
+
+// The first backpack slot holding an item, or -1: what a scenario needs to use one item on another.
+[debugproc,invslot](namedobj $obj)
+def_int $slot = 0;
+while ($slot < inv_size(inv)) {
+    if (inv_getobj(inv, $slot) = $obj) {
+        mes("slot=<tostring($slot)>");
+        return;
+    }
+    $slot = add($slot, 1);
+}
+mes("slot=-1");
+
+// Every side tab, as a player past the tutorial has them. A fresh bot account starts on Tutorial
+// Island with none, and the server refuses item use from a backpack that is not on screen.
+[debugproc,tabs]
+// initalltabs reaches procs that need the protected player pointer, which a debugproc lacks
+if (p_finduid(uid) = false) {
+    mes("tabs: busy, try again");
+    return;
+}
+~initalltabs;
+mes("tabs ok");
+
+// Lose hitpoints, so a scenario can check what heals them.
+[debugproc,hurt](int $amount)
+stat_sub(hitpoints, $amount, 0);
+mes("hurt ok");
+
+// Empty the run energy bar, so a scenario can check what restores it.
+[debugproc,tire]
+healenergy(-10000);
+mes("tire ok");

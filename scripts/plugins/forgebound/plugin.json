@@ -1,0 +1,16 @@
+{
+    "name": "forgebound",
+    "version": "1.0.0",
+    "description": "The Forgebound, an iron golem the dwarves left running in the depths of their mine. Shrugs off blades, cracks under hammers and spells. When its seams glow white-hot, step back. Drops ore to smelt, and rarely its core, which a smith can hammer into gauntlets.",
+    "revision": 289,
+    "api": "^1.1",
+    "tier": "content",
+    "license": "MIT",
+    "settings": {
+        "burst_maxhit": { "type": "int", "default": 18, "min": 0, "max": 99, "description": "Max hit of the heat burst, on anyone still beside it." },
+        "core_drop_rate": { "type": "int", "default": 20, "min": 1, "description": "1 in this many kills drops a forgebound core." }
+    },
+    "spawns": [
+        { "npc": "forgebound", "coord": "0_46_153_51_33" }
+    ]
+}

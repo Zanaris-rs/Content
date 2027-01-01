@@ -1,0 +1,36 @@
+// Every kill: big bones and a catch of fresh fish to cook - raw, not noted, so it is a sackful
+// for Cooking rather than a stack for the market. Feathers and bait to fish with.
+[proc,gurgle_drops](coord $coord)
+obj_add($coord, big_bones, 1, ^lootdrop_duration);
+
+def_int $catch = random(3);
+def_namedobj $fish = raw_trout;
+def_int $count = ~random_range(4, 6);
+if ($catch = 1) {
+    $fish = raw_salmon;
+    $count = ~random_range(3, 5);
+} else if ($catch = 2) {
+    $fish = raw_pike;
+    $count = ~random_range(3, 5);
+}
+while ($count > 0) {
+    obj_add($coord, $fish, 1, ^lootdrop_duration);
+    $count = sub($count, 1);
+}
+
+if (random(2) = 0) {
+    obj_add($coord, feather, ~random_range(20, 60), ^lootdrop_duration);
+} else {
+    obj_add($coord, fishing_bait, ~random_range(15, 40), ^lootdrop_duration);
+}
+
+def_int $hood = ^gurgle_hood_drop_rate;
+if (random($hood) = 0) {
+    obj_add($coord, river_troll_hood, 1, ^lootdrop_duration);
+}
+
+~trail_mediumcluedrop(48, $coord);
+
+if (random(8) = 0) {
+    obj_add($coord, coins, ~random_range(100, 400), ^lootdrop_duration);
+}

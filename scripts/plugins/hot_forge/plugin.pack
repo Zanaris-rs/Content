@@ -1,0 +1,41 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+# the forge that stands in the west Varrock smithy
+loc auto hot_forge_forge
+# a billet of each metal, in each of its three heats
+obj auto hot_forge_billet_bronze_glowing
+obj auto hot_forge_billet_bronze_dull
+obj auto hot_forge_billet_bronze_cold
+obj auto hot_forge_billet_iron_glowing
+obj auto hot_forge_billet_iron_dull
+obj auto hot_forge_billet_iron_cold
+obj auto hot_forge_billet_steel_glowing
+obj auto hot_forge_billet_steel_dull
+obj auto hot_forge_billet_steel_cold
+obj auto hot_forge_billet_mithril_glowing
+obj auto hot_forge_billet_mithril_dull
+obj auto hot_forge_billet_mithril_cold
+obj auto hot_forge_billet_adamant_glowing
+obj auto hot_forge_billet_adamant_dull
+obj auto hot_forge_billet_adamant_cold
+obj auto hot_forge_billet_rune_glowing
+obj auto hot_forge_billet_rune_dull
+obj auto hot_forge_billet_rune_cold
+# the billet and the work on it
+varp auto hot_forge_units
+varp auto hot_forge_metal
+varp auto hot_forge_heated_at
+varp auto hot_forge_beat
+varp auto hot_forge_product
+varp auto hot_forge_strikes
+varp auto hot_forge_clean
+varp auto hot_forge_anvil
+varp auto hot_forge_choosing
+# offcuts: what is left when a billet runs too low to work, one per metal
+varp auto hot_forge_offcut_bronze
+varp auto hot_forge_offcut_iron
+varp auto hot_forge_offcut_steel
+varp auto hot_forge_offcut_mithril
+varp auto hot_forge_offcut_adamant
+varp auto hot_forge_offcut_rune
+# the billet: our own model, made by engine/tools/plugins/examples/Billet.ts
+model auto plugin_hot_forge_billet

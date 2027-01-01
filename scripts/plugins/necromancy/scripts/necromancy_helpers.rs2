@@ -1,0 +1,383 @@
+// necromancy: what each helper does when you click it.
+//
+// Every helper has Dismiss on op3. Op1 is its one useful thing where it has one (Heal, Taunt,
+// Check-pack, Draw-strength, Identify-herbs, Bury-bones), otherwise Talk-to; helpers with a useful
+// op1 have Talk-to on op2, except the packhound, whose op2 is Unload. Only the owner can use them.
+
+[opnpc1,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It pays you no attention.");
+    return;
+}
+switch_npc (npc_type) {
+    case necromancy_pack_of_bones : @necromancy_pack_check;
+    case necromancy_restless_step : @necromancy_draw_strength;
+    case necromancy_mourners_touch : @necromancy_heal;
+    case necromancy_carrion_lure : @necromancy_taunt;
+    case necromancy_nightshade : @necromancy_identify_herbs;
+    case necromancy_gravedigger : @necromancy_bury_bones;
+}
+@necromancy_talk;
+
+[opnpc2,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It pays you no attention.");
+    return;
+}
+if (npc_type = necromancy_pack_of_bones) {
+    @necromancy_pack_unload;
+}
+@necromancy_talk;
+
+[opnpc3,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It isn't yours to send away.");
+    return;
+}
+~necromancy_dismiss;
+mes("Your helper sinks back into the ground.");
+
+// using an item on a helper: only the packhound takes one
+[opnpcu,_necromancy_helper]
+if (%follower_uid ! npc_uid) {
+    mes("It pays you no attention.");
+    return;
+}
+if (npc_type ! necromancy_pack_of_bones) {
+    mes("It has no use for that.");
+    return;
+}
+@necromancy_pack_load(last_useslot);
+
+// ---- talking ----
+
+[label,necromancy_talk]
+switch_npc (npc_type) {
+    case necromancy_grave_rat :
+        ~mesbox("The rat squeaks and nips at your boot. It will fight anything that fights you.");
+    case necromancy_hearth_shade :
+        ~chatnpc("<p,neutral>Keep the pan moving. Your food burns less with me watching.");
+    case necromancy_drowned_fisher :
+        ~chatnpc("<p,neutral>Fiiish. I can smell the fish from here.");
+    case necromancy_woodsmans_wake :
+        ~chatnpc("<p,neutral>Swing low, and let the axe do the work.");
+    case necromancy_pack_of_bones :
+        ~mesbox("The hound wags what's left of its tail. Use an item on it to load its pack.");
+    case necromancy_barrow_delver :
+        ~chatnpc("<p,neutral>I can hear the ore singing in the rock.");
+    case necromancy_restless_step :
+        ~chatnpc("<p,neutral>Keep moving. I'll lend you my strength when you tire.");
+    case necromancy_mourners_touch :
+        @necromancy_mourner_chat;
+    case necromancy_rattling_guard :
+        ~chatnpc("<p,angry>Point me at something and I'll break it.");
+    case necromancy_carrion_lure :
+        ~chatnpc("<p,neutral>Hrrrnnngh. Let them come to me.");
+    case necromancy_cold_forge :
+        ~chatnpc("<p,neutral>Strike while it's hot. I'll steady your arm.");
+    case necromancy_pale_fingers :
+        ~mesbox("The monkey chatters and pats your pockets. Its fingers steady yours.");
+    case necromancy_grave_champion :
+        ~chatnpc("<p,angry>I fought in wars you never heard of. Show me the enemy.");
+    case necromancy_nightshade :
+        ~chatnpc("<p,neutral>Bring me your unknown herbs. I'll tell you what they are.");
+    case necromancy_gravedigger :
+        ~chatnpc("<p,neutral>Bones belong in the ground. I'll see to yours.");
+}
+def_int $option = ~p_choice2("Keep helping me.", 1, "Go back to rest.", 2);
+if ($option = 2) {
+    ~chatplayer("<p,neutral>Go back to rest.");
+    ~necromancy_dismiss;
+    mes("Your helper sinks back into the ground.");
+    return;
+}
+~chatplayer("<p,neutral>Keep helping me.");
+
+// ---- Mourner's Touch: the mourning ghost heals ----
+
+[label,necromancy_mourner_chat]
+~chatnpc("<p,neutral>Ooooh. You called for me?");
+def_int $option = ~p_choice2("Heal me.", 1, "Go back to rest.", 2);
+if ($option = 2) {
+    ~chatplayer("<p,neutral>Go back to rest.");
+    ~necromancy_dismiss;
+    mes("The ghost fades away.");
+    return;
+}
+~chatplayer("<p,neutral>Heal me.");
+@necromancy_heal;
+
+[label,necromancy_heal]
+if (%necromancy_heal_ready > map_clock) {
+    mes("The ghost needs a little longer to gather its strength.");
+    return;
+}
+if (stat(hitpoints) >= stat_base(hitpoints)) {
+    mes("You aren't hurt.");
+    return;
+}
+%necromancy_heal_ready = add(map_clock, ^necromancy_heal_cooldown);
+npc_anim(ghost_attack, 0);
+stat_heal(hitpoints, 0, ^necromancy_heal_percent);
+sound_synth(heal, 1, 0);
+mes("The ghost's cold touch closes your wounds.");
+
+// ---- Restless Step: the restless spirit lends its strength ----
+
+[label,necromancy_draw_strength]
+if (%necromancy_strength_ready > map_clock) {
+    mes("The spirit is still gathering itself.");
+    return;
+}
+if (runenergy >= 10000) {
+    mes("You aren't tired.");
+    return;
+}
+%necromancy_strength_ready = add(map_clock, ^necromancy_strength_cooldown);
+healenergy(^necromancy_strength_burst);
+sound_synth(heal, 1, 0);
+mes("The restless spirit lends you its strength.");
+
+// ---- Carrion Lure: the bloated corpse draws monsters off you ----
+
+// Monsters near the corpse turn on it, unless another player is fighting them. It draws the ones
+// fighting you by itself (necromancy_combat.rs2); this pulls the rest as well.
+[label,necromancy_taunt]
+def_int $count = 0;
+npc_huntall(npc_coord, 6, 0);
+while (.npc_findnext = true) {
+    if (.npc_category ! necromancy_helper & .npc_param(attack_anim) ! null) {
+        if (add(.%npc_lastcombat, 8) < map_clock | .%npc_aggressive_player = uid) {
+            .%necromancy_hit_from = npc_uid;
+            .%npc_lastcombat = map_clock;
+            .npc_setmode(opnpc2);
+            $count = add($count, 1);
+        }
+    }
+}
+npc_anim(zombie_attack, 0);
+if ($count = 0) {
+    mes("The corpse heaves, but nothing nearby takes the bait.");
+    return;
+}
+mes("The corpse lets out a foul belch. Nearby monsters turn on it.");
+
+// ---- Nightshade: identifies herbs ----
+
+[label,necromancy_identify_herbs]
+if (map_members = ^false) {
+    mes(^mes_members_herblore);
+    return;
+}
+def_int $slot = 0;
+def_int $found = 0;
+def_int $done = 0;
+def_namedobj $herb;
+while ($slot < inv_size(inv)) {
+    $herb = ~necromancy_identified(inv_getobj(inv, $slot));
+    if ($herb ! null) {
+        $found = add($found, 1);
+        if (stat(herblore) >= oc_param($herb, identified_herb_level)) {
+            ~identify_herb($herb, $slot);
+            $done = add($done, 1);
+            p_delay(0);
+        }
+    }
+    $slot = add($slot, 1);
+}
+if ($found = 0) {
+    mes("You have no unidentified herbs for it to look at.");
+    return;
+}
+if ($done = 0) {
+    mes("The shade shakes its head: you need a higher Herblore level.");
+}
+
+[proc,necromancy_identified](obj $obj)(namedobj)
+if ($obj = null) {
+    return(null);
+}
+switch_obj ($obj) {
+    case unidentified_guam : return(guam_leaf);
+    case unidentified_marentill : return(marentill);
+    case unidentified_tarromin : return(tarromin);
+    case unidentified_harralander : return(harralander);
+    case unidentified_ranarr : return(ranarr_weed);
+    case unidentified_irit : return(irit_leaf);
+    case unidentified_avantoe : return(avantoe);
+    case unidentified_kwuarm : return(kwuarm);
+    case unidentified_cadantine : return(cadantine);
+    case unidentified_lantadyme : return(lantadyme);
+    case unidentified_dwarf_weed : return(dwarf_weed);
+    case unidentified_torstol : return(torstol);
+    case unidentified_snake_weed : return(snake_weed);
+    case unidentified_ardrigal : return(ardrigal);
+    case unidentified_sito_foil : return(sito_foil);
+    case unidentified_volencia_moss : return(volencia_moss);
+    case unidentified_rogues_purse : return(rogues_purse);
+    case unidentified_toadflax : return(toadflax);
+    case unidentified_snapdragon : return(snapdragon);
+}
+return(null);
+
+// ---- Gravedigger: buries bones ----
+
+// the bones in your pack, one at a time, for the normal experience
+[label,necromancy_bury_bones]
+def_int $slot = 0;
+def_int $buried = 0;
+def_obj $obj;
+while ($slot < inv_size(inv)) {
+    $obj = inv_getobj(inv, $slot);
+    if ($obj ! null) {
+        if (oc_category($obj) = bones) {
+            if ($buried = 0) {
+                mes("Your gravedigger starts burying your bones.");
+            }
+            npc_anim(human_dig, 0);
+            sound_synth(bones_down, 1, 0);
+            inv_delslot(inv, $slot);
+            stat_advance(prayer, oc_param($obj, bone_exp));
+            $buried = add($buried, 1);
+            p_delay(1);
+        }
+    }
+    $slot = add($slot, 1);
+}
+if ($buried = 0) {
+    mes("You have no bones for it to bury.");
+    return;
+}
+mes("Your gravedigger buries the last of your bones.");
+
+// the bones of a kill: queued on the owner by the npc_death hook (necromancy_hooks.rs2) a tick
+// after the death, once the drop table has put the bones down
+[queue,necromancy_gravedig](int $packed)
+if (%necromancy_active ! 15 | ~necromancy_helper_out = false) {
+    return;
+}
+def_coord $at = ~necromancy_unpack_coord($packed);
+def_int $buried = 0;
+obj_findallzone($at);
+while (obj_findnext = true) {
+    if (obj_coord = $at) {
+        if (oc_category(obj_type) = bones) {
+            stat_advance(prayer, multiply(oc_param(obj_type, bone_exp), obj_count));
+            obj_del;
+            $buried = add($buried, 1);
+        }
+    }
+}
+if ($buried > 0) {
+    if (npc_finduid(%follower_uid) = true) {
+        npc_anim(human_dig, 0);
+    }
+    sound_synth(bones_down, 1, 0);
+    mes("Your gravedigger buries the bones.");
+}
+
+// a coord carried through a queue's single int argument: x and z in 14 bits each, the level in 2
+[proc,necromancy_pack_coord](coord $coord)(int)
+return(calc(coordx($coord) + coordz($coord) * 16384 + coordy($coord) * 268435456));
+
+[proc,necromancy_unpack_coord](int $packed)(coord)
+def_int $x = modulo($packed, 16384);
+def_int $z = modulo(divide($packed, 16384), 16384);
+def_int $level = divide($packed, 268435456);
+return(movecoord(0_0_0_0_0, $x, $level, $z));
+
+// ---- Pack of Bones: the packhound carries three items ----
+
+[label,necromancy_pack_check]
+if (inv_freespace(necromancy_pack) = inv_size(necromancy_pack)) {
+    mes("Its pack is empty. Use an item on the hound to load it.");
+    return;
+}
+def_string $list = "";
+def_int $slot = 0;
+def_obj $obj;
+while ($slot < inv_size(necromancy_pack)) {
+    $obj = inv_getobj(necromancy_pack, $slot);
+    if ($obj ! null) {
+        if (string_length($list) > 0) {
+            $list = append($list, "|");
+        }
+        if (inv_getnum(necromancy_pack, $slot) > 1) {
+            $list = append($list, "<tostring(inv_getnum(necromancy_pack, $slot))> x <oc_name($obj)>");
+        } else {
+            $list = append($list, oc_name($obj));
+        }
+    }
+    $slot = add($slot, 1);
+}
+~mesbox("The hound's pack holds:|<$list>");
+
+[label,necromancy_pack_load](int $slot)
+def_obj $obj = inv_getobj(inv, $slot);
+if ($obj = null) {
+    return;
+}
+if (oc_tradeable($obj) = false) {
+    mes("The hound won't carry that.");
+    return;
+}
+if (inv_freespace(necromancy_pack) = 0) {
+    if (oc_stackable($obj) = false | inv_total(necromancy_pack, $obj) = 0) {
+        mes("Its pack is full. It carries three items at most.");
+        return;
+    }
+}
+inv_movefromslot(inv, necromancy_pack, $slot);
+sound_synth(pick2, 1, 0);
+mes("You load the <oc_name($obj)> into the hound's pack.");
+
+[label,necromancy_pack_unload]
+if (inv_freespace(necromancy_pack) = inv_size(necromancy_pack)) {
+    mes("Its pack is empty.");
+    return;
+}
+if (~necromancy_pack_to_inv = true) {
+    mes("You take everything out of the hound's pack.");
+    return;
+}
+mes("You don't have room for everything in its pack.");
+
+// moves what fits into the backpack; true if the pack is now empty
+[proc,necromancy_pack_to_inv]()(boolean)
+def_int $slot = 0;
+def_obj $obj;
+while ($slot < inv_size(necromancy_pack)) {
+    $obj = inv_getobj(necromancy_pack, $slot);
+    if ($obj ! null) {
+        if (inv_freespace(inv) > 0 | (oc_stackable($obj) = true & inv_total(inv, $obj) > 0)) {
+            inv_movefromslot(necromancy_pack, inv, $slot);
+        }
+    }
+    $slot = add($slot, 1);
+}
+if (inv_freespace(necromancy_pack) = inv_size(necromancy_pack)) {
+    return(true);
+}
+return(false);
+
+// dismissed, or out of points: the load comes back, and what doesn't fit drops at your feet
+[proc,necromancy_pack_return]
+if (inv_freespace(necromancy_pack) = inv_size(necromancy_pack)) {
+    return;
+}
+if (~necromancy_pack_to_inv = true) {
+    mes("The hound hands back everything it carried.");
+    return;
+}
+inv_dropall(necromancy_pack, coord, ^lootdrop_duration);
+mes("The hound drops what you can't carry at your feet.");
+
+// killed, or its owner died: the load falls where the hound was
+[proc,necromancy_pack_drop](coord $at)
+if (inv_freespace(necromancy_pack) = inv_size(necromancy_pack)) {
+    return;
+}
+if ($at = null) {
+    $at = coord;
+}
+inv_dropall(necromancy_pack, $at, ^lootdrop_duration);

@@ -1,0 +1,44 @@
+[bog_scale]
+name=Bog scale
+desc=Hard as horn and green as pondweed. A crafter could work it into dragonhide.
+cost=2500
+members=yes
+model=inv_dragonscale
+2dxof=7
+2dzoom=1370
+2dyan=148
+2dxan=212
+weight=200g
+
+// A green dragonhide body with the scale stitched over it: a few points more armour, the same
+// ranged bonus, the same requirements. A sidegrade for the ranger who killed her, not an upgrade
+// past blue dragonhide.
+[bogscale_body]
+name=Bogscale body
+desc=Green dragonhide, armoured with the scale of a bog wyrm.
+cost=9000
+members=yes
+// the snakeskin body from the 377 revision, relabelled onto 289's player rig (plugin.json "rig")
+model=plugin_bogscale_body
+2dxof=2
+2dyof=10
+2dzoom=1370
+2dyan=128
+2dxan=312
+iop2=Wear
+wearpos=torso
+wearpos2=arms
+manwear=plugin_bogscale_body_manwear,0
+manwear2=plugin_bogscale_body_manwear2
+womanwear=plugin_bogscale_body_womanwear,0
+womanwear2=plugin_bogscale_body_womanwear2
+category=armour_body
+weight=15lb
+param=magicattack,-15
+param=rangeattack,15
+param=stabdefence,44
+param=slashdefence,36
+param=crushdefence,49
+param=magicdefence,24
+param=rangedefence,44
+param=defend_sound,leather_hit

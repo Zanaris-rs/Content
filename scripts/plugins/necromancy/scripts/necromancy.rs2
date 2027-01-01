@@ -1,0 +1,310 @@
+// necromancy: the book.
+//
+// A second page in the prayer tab (interfaces/necromancy.if, reached by a switch added to the
+// prayer page in interfaces/prayer.if). Fifteen prayers, one every three levels from 1 to 43, the
+// same ladder as the prayer book. Each raises one undead helper that follows you, fights beside
+// you, and does one thing more (see the table in the plugin's design doc).
+//
+// One helper at a time: that choice is what keeps the book from being too strong. Raising one
+// costs prayer points up front, so flicking it on and off is never cheaper than leaving it out,
+// and while it is out it drains points as a prayer does, on its own timer, so the prayer book's
+// scripts are untouched and both drain the same points. Turning the prayer off, running out of
+// points, logging out, dying or the helper being destroyed ends it.
+//
+// %necromancy_active says which prayer is on (0 for none); the fifteen %necromancy_on_* toggles
+// only mirror it for the buttons (necromancy_buttons.rs2).
+//
+// A helper is a follower, as the Fluffs cat is: it sits in %follower_uid, so upstream's logout and
+// death code clear it, and a cat and a helper can't be out together. %follower_obj stays null, so
+// nothing respawns it at login. Fighting is in necromancy_combat.rs2, what each helper does when
+// clicked in necromancy_helpers.rs2.
+
+// ---- the book ----
+
+[proc,necromancy_level](int $which)(int)
+return(calc(1 + 3 * ($which - 1)));
+
+// points spent to raise it: never more than its level, so a player at exactly that level can
+[proc,necromancy_raise_cost](int $which)(int)
+switch_int ($which) {
+    case 1 : return(1);
+    case 2 : return(3);
+    case 3 : return(5);
+    case 4 : return(6);
+    case 5 : return(7);
+    case 6 : return(8);
+    case 7 : return(8);
+    case 13 : return(15);
+    case 15 : return(12);
+}
+return(10);
+
+// drain while it is out, in the prayer book's units: 3 is Thick Skin's, 12 a protection prayer's
+[proc,necromancy_drain_rate](int $which)(int)
+switch_int ($which) {
+    case 1 : return(1);
+    case 2 : return(2);
+    case 3 : return(3);
+    case 4 : return(3);
+    case 5 : return(4);
+    case 6 : return(4);
+    case 7 : return(4);
+    case 13 : return(12);
+    case 15 : return(8);
+}
+return(6);
+
+[proc,necromancy_helper_type](int $which)(npc)
+switch_int ($which) {
+    case 1 : return(necromancy_grave_rat);
+    case 2 : return(necromancy_hearth_shade);
+    case 3 : return(necromancy_drowned_fisher);
+    case 4 : return(necromancy_woodsmans_wake);
+    case 5 : return(necromancy_pack_of_bones);
+    case 6 : return(necromancy_barrow_delver);
+    case 7 : return(necromancy_restless_step);
+    case 8 : return(necromancy_mourners_touch);
+    case 9 : return(necromancy_rattling_guard);
+    case 10 : return(necromancy_carrion_lure);
+    case 11 : return(necromancy_cold_forge);
+    case 12 : return(necromancy_pale_fingers);
+    case 13 : return(necromancy_grave_champion);
+    case 14 : return(necromancy_nightshade);
+    case 15 : return(necromancy_gravedigger);
+}
+return(null);
+
+[proc,necromancy_prayer_name](int $which)(string)
+switch_int ($which) {
+    case 1 : return("Grave Rat");
+    case 2 : return("Hearth Shade");
+    case 3 : return("Drowned Fisher");
+    case 4 : return("Woodsman's Wake");
+    case 5 : return("Pack of Bones");
+    case 6 : return("Barrow Delver");
+    case 7 : return("Restless Step");
+    case 8 : return("Mourner's Touch");
+    case 9 : return("Rattling Guard");
+    case 10 : return("Carrion Lure");
+    case 11 : return("Cold Forge");
+    case 12 : return("Pale Fingers");
+    case 13 : return("Grave Champion");
+    case 14 : return("Nightshade");
+    case 15 : return("Gravedigger");
+}
+return("Necromancy");
+
+[proc,necromancy_raise_message](int $which)(string)
+switch_int ($which) {
+    case 1 : return("A rat claws its way out of the dirt and sniffs at you.");
+    case 2 : return("A warm shade flickers up beside you, smelling of bread.");
+    case 3 : return("A drowned fisherman staggers up, dripping seawater.");
+    case 4 : return("A woodsman's bones rise, hatchet still in hand.");
+    case 5 : return("A skeletal hound shakes itself and noses its pack.");
+    case 6 : return("A skeletal miner digs its way up beside you.");
+    case 7 : return("A restless spirit drifts up, already pacing.");
+    case 8 : return("A ghost rises, humming a funeral song.");
+    case 9 : return("A skeleton rattles up out of the ground and stands guard.");
+    case 10 : return("A bloated corpse heaves itself up. Something will smell it.");
+    case 11 : return("A skeletal smith rises, hammer ready.");
+    case 12 : return("A zombie monkey drops in beside you, fingers twitching.");
+    case 13 : return("A skeleton champion rises, towering over you.");
+    case 14 : return("A dark shade seeps up, smelling of crushed leaves.");
+    case 15 : return("A gravedigger hauls itself out of the earth.");
+}
+return("You call on the dead.");
+
+[proc,necromancy_lost_message](int $which)(string)
+switch_int ($which) {
+    case 1 : return("Your grave rat goes still, and the prayer fades.");
+    case 3 : return("Your drowned fisherman falls apart, and the prayer fades.");
+    case 5 : return("Your packhound falls apart, and its pack spills.");
+    case 10 : return("Your bloated corpse bursts, and the prayer fades.");
+    case 12 : return("Your zombie monkey falls apart, and the prayer fades.");
+    case 15 : return("Your gravedigger falls apart, and the prayer fades.");
+}
+if ($which = 2 | $which = 14) {
+    return("Your shade is torn away, and the prayer fades.");
+}
+if ($which = 7 | $which = 8) {
+    return("Your ghost is torn away, and the prayer fades.");
+}
+return("Your skeleton falls to pieces, and the prayer fades.");
+
+// the skill a helper keeps boosted, if any. A boost wears down, so the drain timer keeps putting
+// it back while the helper is out.
+[proc,necromancy_apply_boost](int $which)
+switch_int ($which) {
+    case 2 : stat_boost(cooking, ^necromancy_skill_boost, 0);
+    case 3 : stat_boost(fishing, ^necromancy_skill_boost, 0);
+    case 4 : stat_boost(woodcutting, ^necromancy_skill_boost, 0);
+    case 6 : stat_boost(mining, ^necromancy_skill_boost, 0);
+    case 11 : stat_boost(smithing, ^necromancy_skill_boost, 0);
+    case 12 : stat_boost(thieving, ^necromancy_skill_boost, 0);
+    case 14 : stat_boost(herblore, ^necromancy_skill_boost, 0);
+}
+
+// ---- the page ----
+
+[if_button,prayer:necromancy_switch]
+if_settab(necromancy, ^tab_prayer);
+
+[if_button,necromancy:prayer_switch]
+if_settab(prayer, ^tab_prayer);
+
+// ---- raising and letting go ----
+
+[proc,necromancy_toggle](int $which)
+p_clearpendingaction;
+if (%necromancy_active = $which) {
+    sound_synth(cancel_prayer, 1, 0);
+    ~necromancy_dismiss;
+    mes("You let your helper go back to the dead.");
+    return;
+}
+if (stat(prayer) < 1) {
+    sound_synth(prayer_off, 1, 0);
+    mes("You need to recharge your prayer at an altar.");
+    return;
+}
+def_int $level = ~necromancy_level($which);
+if (stat_base(prayer) < $level) {
+    sound_synth(prayer_off, 1, 0);
+    ~mesbox("You need a @dbl@Prayer level of <tostring($level)> to use <~necromancy_prayer_name($which)>.");
+    return;
+}
+if (npc_finduid(%follower_uid) = true) {
+    if (npc_category ! necromancy_helper) {
+        mes("You already have a follower.");
+        return;
+    }
+}
+def_int $cost = ~necromancy_raise_cost($which);
+if (stat(prayer) < $cost) {
+    sound_synth(prayer_off, 1, 0);
+    mes("You need <tostring($cost)> prayer points to raise that helper.");
+    return;
+}
+// one helper at a time: the one you have goes back first
+~necromancy_dismiss;
+stat_sub(prayer, $cost, 0);
+def_coord $at = map_findsquare(coord, 1, 2, ^map_findsquare_lineofwalk);
+if ($at = null) {
+    $at = coord;
+}
+npc_add($at, ~necromancy_helper_type($which), ^max_32bit_int);
+anim(human_castcrumbleundead, 0);
+spotanim_map(crumbleundead_impact, $at, 0, 0);
+%follower_uid = npc_uid;
+%necromancy_owner = uid;
+%npc_attacking_uid = uid;
+npc_setmode(playerfollow);
+%necromancy_last_coord = npc_coord;
+%necromancy_active = $which;
+%necromancy_drain_counter = 0;
+if (gettimer(necromancy_drain) < 1) {
+    settimer(necromancy_drain, 5);
+}
+~necromancy_apply_boost($which);
+if (npc_param(defend_sound) ! null) {
+    sound_synth(npc_param(defend_sound), 1, 0);
+}
+mes(~necromancy_raise_message($which));
+if ($which = 5 & inv_freespace(necromancy_pack) < inv_size(necromancy_pack)) {
+    mes("It still carries what you left with it.");
+}
+
+// whether %follower_uid is one of our helpers; leaves it as the active npc if so
+[proc,necromancy_helper_out]()(boolean)
+if (npc_finduid(%follower_uid) = false) {
+    return(false);
+}
+if (npc_category ! necromancy_helper) {
+    return(false);
+}
+return(true);
+
+// the helper goes, handing back anything it carried, and the prayer is off
+[proc,necromancy_dismiss]
+if (npc_finduid(%follower_uid) = true) {
+    if (npc_category = necromancy_helper) {
+        spotanim_map(smokepuff, npc_coord, 0, 0);
+        sound_synth(smokepuff, 1, 0);
+        npc_del;
+        %follower_uid = null;
+    }
+}
+if (%necromancy_active = 5) {
+    ~necromancy_pack_return;
+}
+~necromancy_clear;
+
+// the prayer off, without touching the helper
+[proc,necromancy_clear]
+%necromancy_active = 0;
+%necromancy_drain_counter = 0;
+cleartimer(necromancy_drain);
+~necromancy_sync_buttons;
+
+// ---- the drain ----
+
+// the prayer book's own sums (see [timer,prayer_drain]), on a counter of our own
+[timer,necromancy_drain]
+def_int $which = %necromancy_active;
+if ($which = 0) {
+    cleartimer(necromancy_drain);
+    return;
+}
+// gone without us: logged out and back, or died. A pack falls where the hound last stood.
+if (~necromancy_helper_out = false) {
+    if ($which = 5) {
+        ~necromancy_pack_drop(%necromancy_last_coord);
+    }
+    ~necromancy_clear;
+    return;
+}
+if (npc_finduid(%follower_uid) = true) {
+    %necromancy_last_coord = npc_coord;
+}
+if (stat(prayer) = 0) {
+    @necromancy_out_of_points;
+}
+%necromancy_drain_counter = calc(~necromancy_drain_rate($which) * 5 + max(%necromancy_drain_counter, 0));
+def_int $resistance = max(%prayer_drain_resistance, 60);
+if (%necromancy_drain_counter >= $resistance) {
+    def_int $points = divide(%necromancy_drain_counter, $resistance);
+    %necromancy_drain_counter = sub(%necromancy_drain_counter, multiply($resistance, $points));
+    stat_sub(prayer, $points, 0);
+    if (stat(prayer) = 0) {
+        @necromancy_out_of_points;
+    }
+}
+~necromancy_apply_boost($which);
+if ($which = 7) {
+    healenergy(^necromancy_energy_restore);
+}
+
+[label,necromancy_out_of_points]
+sound_synth(prayer_drain, 1, 0);
+mes("Your prayer runs dry, and your helper sinks back into the ground.");
+~necromancy_dismiss;
+
+// for testing: ::~necro N (1 to 15) raises (or lets go) that prayer's helper, as its button does
+[debugproc,necro](int $which)
+if ($which < 1 | $which > 15) {
+    mes("Usage: ::~necro and a prayer from 1 to 15");
+    return;
+}
+if (p_finduid(uid) = true) {
+    ~necromancy_toggle($which);
+}
+~necromancy_sync_buttons;
+
+// testing: a load in the packhound's pack, without the use-item dance
+[debugproc,necropack]
+if (p_finduid(uid) = true) {
+    inv_add(necromancy_pack, lobster, 1);
+    inv_add(necromancy_pack, bronze_pickaxe, 1);
+    inv_add(necromancy_pack, coins, 500);
+    mes("necropack ok");
+}

@@ -1,0 +1,20 @@
+{
+    "name": "timber",
+    "version": "1.0.0",
+    "description": "Woodcutting, retuned: normal trees give a few logs before they fall, a falling tree can leave a log behind, maples are worth training on, and Seers' Village gets two more of them.",
+    "revision": 289,
+    "api": "^1.1",
+    "tier": "content",
+    "license": "MIT",
+    "settings": {
+        "normal_fell_chance": { "type": "int", "default": 4, "min": 1, "max": 64, "description": "A normal tree falls on 1 in this many logs. Upstream fells it on the first." },
+        "windfall_chance": { "type": "int", "default": 4, "min": 1, "max": 1000, "description": "When an oak or better falls, 1 in this many times it leaves one more log." }
+    },
+    "overrides": {
+        "[label,get_logs]": "5bfcad4105"
+    },
+    "spawns": [
+        { "loc": "mapletree", "coord": "0_42_54_36_46" },
+        { "loc": "mapletree", "coord": "0_42_54_30_47" }
+    ]
+}

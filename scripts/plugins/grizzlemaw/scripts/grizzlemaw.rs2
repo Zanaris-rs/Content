@@ -1,0 +1,85 @@
+// Grizzlemaw. A plain melee bear, except that one swing in four she rears up first: everyone
+// beside her is warned, and two ticks later the maul lands on whoever has not stepped back.
+// Hurting one of her cubs brings her running.
+
+[ai_spawn,grizzlemaw]
+%grizzlemaw_next = 0;
+
+[ai_opplayer2,grizzlemaw]
+if (%npc_action_delay > map_clock) {
+    return;
+}
+if (~npc_check_notcombat = false) {
+    npc_setmode(null);
+    return;
+}
+if (~npc_check_notcombat_self = false) {
+    return;
+}
+def_int $attack = %grizzlemaw_next;
+%grizzlemaw_next = 0;
+if ($attack = 0) {
+    $attack = 1;
+    if (random(4) = 0) {
+        $attack = 2;
+    }
+}
+if ($attack = 2) {
+    ~grizzlemaw_maul;
+    return;
+}
+anim(%com_defendanim, 0);
+npc_anim(npc_param(attack_anim), 0);
+sound_synth(npc_param(attack_sound), 1, 0);
+~npc_meleeattack;
+
+[proc,grizzlemaw_maul]
+npc_anim(npc_param(defend_anim), 0);
+def_coord $centre = movecoord(npc_coord, 1, 0, 1); // the middle of a 3x3 npc
+huntall($centre, 3, ^vis_off);
+while (huntnext = true) {
+    mes("Grizzlemaw rears up on her hind legs!");
+    queue*(grizzlemaw_maul_land, 2)($centre);
+    ~npc_set_attack_vars;
+}
+%npc_action_delay = add(map_clock, 5);
+
+// Runs on the player, two ticks after the warning. Beside a 3x3 npc is two tiles from its middle.
+[queue,grizzlemaw_maul_land](coord $centre)
+if (distance(coord, $centre) > 2) {
+    mes("You back away as Grizzlemaw's paw crashes down.");
+    return;
+}
+def_int $maxhit = ^grizzlemaw_maul_maxhit;
+mes("Grizzlemaw's paw crashes down on you!");
+queue(damage_player, 0, randominc($maxhit));
+
+[ai_queue3,grizzlemaw]
+gosub(npc_death);
+def_coord $coord = npc_coord;
+if (npc_findhero = ^false) {
+    return;
+}
+// npc_findhero sets the active player at runtime, but the compiler cannot see it, so finduid
+// claims the pointer explicitly (see kharzul)
+if (finduid(uid) = true) {
+    queue(grizzlemaw_kill, 0, 0);
+}
+~grizzlemaw_drops($coord);
+
+[queue,grizzlemaw_kill]
+%grizzlemaw_kills = add(%grizzlemaw_kills, 1);
+mes("Your Grizzlemaw kill count is: <tostring(%grizzlemaw_kills)>.");
+
+// A cub hurt: it fights back as any npc does, and its mother comes for whoever did it.
+[ai_queue1,grizzlemaw_cub]
+gosub(npc_default_retaliate);
+if (finduid(%npc_aggressive_player) = false) {
+    return;
+}
+if (.npc_find(npc_coord, grizzlemaw, 10, ^vis_off) = true) {
+    if (.npc_getmode ! opplayer2) {
+        mes("A furious roar comes from the trees!");
+        .npc_setmode(opplayer2);
+    }
+}

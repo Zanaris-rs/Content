@@ -1,0 +1,7 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+npc auto forgebound
+obj auto forgebound_core
+obj auto cert_forgebound_core
+obj auto forgebound_gauntlets
+obj auto cert_forgebound_gauntlets
+varp auto forgebound_kills

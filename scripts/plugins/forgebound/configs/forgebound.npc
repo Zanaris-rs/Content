@@ -1,0 +1,34 @@
+// The clay golem, grown to 3x3. Its defences are the point: blades and arrows barely mark it,
+// a mace or a spell cracks it.
+[forgebound]
+name=Forgebound
+desc=Iron plates riveted over a furnace that never went out.
+size=3
+resizeh=160
+resizev=160
+walkanim=golem_walk
+readyanim=golem_ready
+op2=Attack
+vislevel=104
+model1=npc_golem
+wanderrange=2
+maxrange=6
+attack=85
+strength=92
+defence=115
+hitpoints=200
+respawnrate=150
+members=yes
+param=attackrate,6
+param=stabdefence,160
+param=slashdefence,150
+param=crushdefence,40
+param=magicdefence,10
+param=rangedefence,140
+param=damagetype,^crush_style
+param=attack_anim,golem_attack
+param=defend_anim,golem_block
+param=death_anim,golem_death
+param=attack_sound,golem_attack
+param=defend_sound,golem_hit
+param=death_sound,golem_death

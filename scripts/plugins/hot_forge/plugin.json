@@ -1,0 +1,26 @@
+{
+    "name": "hot_forge",
+    "version": "0.1.0",
+    "description": "Hot forging, a proof of concept: heat bars with coal into a glowing billet, then strike it at the anvil on a two-tick beat. Clean strikes waste less metal (up to a quarter) and give up to 2.41 times the experience. A forge stands in the west Varrock smithy.",
+    "revision": 289,
+    "api": "^1.3",
+    "tier": "content",
+    "license": "MIT",
+    "models": [
+        { "model": "plugin_hot_forge_billet" }
+    ],
+    "settings": {
+        "glow_ticks": { "type": "int", "default": 10, "min": 2, "max": 50, "description": "Ticks a heat stays glowing, when strikes on the beat are clean. 10 is five beats: one platebody." },
+        "dull_ticks": { "type": "int", "default": 4, "min": 0, "max": 50, "description": "Ticks after the glow when the metal can still be struck, but every strike is rough." },
+        "clean_saving": { "type": "int", "default": 25, "min": 0, "max": 100, "description": "Hundredths of a bar saved by each clean strike. An item takes one strike per bar, so 25 caps the saving at a quarter." },
+        "clean_xp_bonus": { "type": "int", "default": 141, "min": 0, "max": 400, "description": "Percent of a bar's experience added for each clean strike. 141 makes a perfectly forged item worth 2.41 times its cold experience, which at perfect play is about 1.3 times cold smithing's experience an hour." }
+    },
+    "overrides": {
+        "[oplocu,_anvil]": "fc547105f7",
+        "[label,smithing_anvil_interface]": "66cd52b24f",
+        "[label,attempt_smithing]": "99e79c73dd"
+    },
+    "spawns": [
+        { "loc": "hot_forge_forge", "coord": "0_49_53_53_32", "shape": 10, "angle": 2 }
+    ]
+}

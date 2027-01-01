@@ -1,0 +1,14 @@
+{
+    "name": "gull_isle",
+    "version": "1.0.0",
+    "description": "A small island off the map, reached by rowing boat from Port Sarim, where a sou'wester lies on the grass. Demonstrates new map squares, a map patch, and a model made from scratch.",
+    "revision": 289,
+    "api": "^1.3",
+    "license": "MIT",
+    "models": [
+        { "model": "plugin_gull_isle_souwester" },
+        { "model": "plugin_gull_isle_souwester_manwear", "rig": "human" },
+        { "model": "plugin_gull_isle_souwester_womanwear", "rig": "human" },
+        { "model": "plugin_gull_isle_souwester_head", "rig": "chathead" }
+    ]
+}

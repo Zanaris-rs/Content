@@ -1,0 +1,5 @@
+// The packhound's load. Perm, so it survives a logout and comes back with the hound; server-side
+// only, since the hound's pack is never drawn as an interface.
+[necromancy_pack]
+scope=perm
+size=3

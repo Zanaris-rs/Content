@@ -1,0 +1,8 @@
+// A small smith's forge. It reuses the pottery oven's brick model, turned to open west, towards
+// the anvils.
+[hot_forge_forge]
+name=Forge
+desc=A small smith's forge. Heat bars in it with coal, then work them at the anvil.
+model=furniture_potteryoven
+length=2
+op1=Inspect

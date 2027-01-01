@@ -1,0 +1,29 @@
+// A hood, dyed river-weed green. About a leather cowl's worth of armour, and a point of prayer.
+[river_troll_hood]
+name=River troll hood
+desc=Smells of river weed. Gurgle wore it, until he didn't.
+cost=2000
+members=yes
+// a hood from the 377 revision, relabelled onto 289's rigs (plugin.json "rig"), dyed river-weed green
+model=plugin_river_troll_hood
+// recol values are 15-bit RGB, which the packer turns into the model's HSL: 14724 is the hood's
+// only colour (HSL 8741, tan) and 4549 is HSL 23077, the same shade turned green
+recol1s=14724
+recol1d=4549
+2dzoom=730
+2dyan=2036
+iop2=Wear
+wearpos=hat
+wearpos2=head
+manwear=plugin_river_troll_hood_manwear,0
+womanwear=plugin_river_troll_hood_womanwear,0
+manhead=plugin_river_troll_hood_manhead
+womanhead=plugin_river_troll_hood_womanhead
+category=armour_helmet
+weight=1lb
+param=stabdefence,4
+param=slashdefence,5
+param=crushdefence,6
+param=magicdefence,2
+param=rangedefence,4
+param=prayerbonus,1

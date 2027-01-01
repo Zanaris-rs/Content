@@ -1,0 +1,6 @@
+[mossgrave_phase]
+type=int
+
+// QA: forces the next attack (1 bite, 2 dragonfire, 3 miasma). See ::~mossgrave_next.
+[mossgrave_next]
+type=int

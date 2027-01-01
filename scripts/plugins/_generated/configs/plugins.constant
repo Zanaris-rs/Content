@@ -2,6 +2,60 @@
 // A plugin is enabled unless listed under "disabled" in engine/data/config/plugins.json.
 
 ^plugin_dragon_scimitar_enabled = 1
+^plugin_forgebound_enabled = 1
 ^plugin_ghost_chest_enabled = 1
+^plugin_grizzlemaw_enabled = 1
+^plugin_gull_isle_enabled = 1
+^plugin_gurgle_enabled = 1
+^plugin_hot_forge_enabled = 1
+^plugin_kharzul_enabled = 1
+^plugin_mossgrave_enabled = 1
+^plugin_necromancy_enabled = 1
 ^plugin_testkit_enabled = 1
+^plugin_timber_enabled = 1
 ^plugin_wandering_spirit_enabled = 1
+
+// forgebound settings - set in plugins.json under settings.forgebound
+^forgebound_burst_maxhit = 18
+^forgebound_core_drop_rate = 20
+
+// grizzlemaw settings - set in plugins.json under settings.grizzlemaw
+^grizzlemaw_maul_maxhit = 12
+^grizzlemaw_pelt_drop_rate = 12
+
+// gurgle settings - set in plugins.json under settings.gurgle
+^gurgle_stone_maxhit = 14
+^gurgle_snatch_heal = 12
+^gurgle_hood_drop_rate = 16
+
+// hot_forge settings - set in plugins.json under settings.hot_forge
+^hot_forge_glow_ticks = 10
+^hot_forge_dull_ticks = 4
+^hot_forge_clean_saving = 25
+^hot_forge_clean_xp_bonus = 141
+
+// kharzul settings - set in plugins.json under settings.kharzul
+^kharzul_enrage_percent = 50
+^kharzul_spawn_heal = 25
+^kharzul_volley_maxhit = 28
+^kharzul_ashfall_maxhit = 32
+^kharzul_cape_drop_rate = 24
+^kharzul_sigil_drop_rate = 128
+
+// mossgrave settings - set in plugins.json under settings.mossgrave
+^mossgrave_enrage_percent = 50
+^mossgrave_miasma_maxhit = 10
+^mossgrave_miasma_poison = 6
+^mossgrave_scale_drop_rate = 20
+
+// necromancy settings - set in plugins.json under settings.necromancy
+^necromancy_skill_boost = 3
+^necromancy_heal_percent = 10
+^necromancy_heal_cooldown = 100
+^necromancy_energy_restore = 50
+^necromancy_strength_burst = 1000
+^necromancy_strength_cooldown = 200
+
+// timber settings - set in plugins.json under settings.timber
+^timber_normal_fell_chance = 4
+^timber_windfall_chance = 4

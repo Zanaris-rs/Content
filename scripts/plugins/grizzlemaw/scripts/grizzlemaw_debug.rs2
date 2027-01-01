@@ -1,0 +1,18 @@
+// Staff commands for QA and the 04bot scenario. Inert on a production world.
+
+// ::~grizzlemaw - the nearest Grizzlemaw's state, and your kill count
+[debugproc,grizzlemaw]
+if (npc_find(coord, grizzlemaw, 30, ^vis_off) = false) {
+    mes("grizzlemaw: none within 30 tiles. kills=<tostring(%grizzlemaw_kills)>");
+    return;
+}
+mes("grizzlemaw hp=<tostring(npc_stat(hitpoints))>/<tostring(npc_basestat(hitpoints))> next=<tostring(%grizzlemaw_next)> kills=<tostring(%grizzlemaw_kills)> you=<tostring(stat(hitpoints))> at=<tostring(coordx(npc_coord))>,<tostring(coordz(npc_coord))>");
+
+// ::~grizzlemaw_next 1|2 - force her next attack: swipe, maul
+[debugproc,grizzlemaw_next](int $attack)
+if (npc_find(coord, grizzlemaw, 30, ^vis_off) = false) {
+    mes("grizzlemaw_next: none within 30 tiles");
+    return;
+}
+%grizzlemaw_next = $attack;
+mes("grizzlemaw_next=<tostring($attack)>");

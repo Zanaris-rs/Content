@@ -1,0 +1,3 @@
+// QA: forces the next attack (1 club, 2 snatch, 3 stone). See ::~gurgle_next.
+[gurgle_next]
+type=int

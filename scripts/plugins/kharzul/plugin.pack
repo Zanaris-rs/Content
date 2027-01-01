@@ -1,0 +1,8 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+npc auto kharzul
+npc auto kharzul_spawn
+obj auto ashen_cape
+obj auto cert_ashen_cape
+obj auto ashen_sigil
+varp auto kharzul_kills
+model auto plugin_ashen_sigil

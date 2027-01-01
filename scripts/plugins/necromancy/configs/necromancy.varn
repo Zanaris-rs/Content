@@ -1,0 +1,28 @@
+// Per-npc state. Server-side only, so these need no reserved id - the packer names them.
+
+// on a helper: the player who raised it
+[necromancy_owner]
+type=player_uid
+
+// on whatever a necromancy hit lands on: the npc that struck it, to fight back against
+[necromancy_hit_from]
+type=npc_uid
+
+// on a monster a helper struck: the helper's owner, credited for the damage so the drop is theirs
+[necromancy_credit]
+type=player_uid
+
+// on a helper: the monster it is fighting, and when it last swung (or started), so a fight it
+// can't reach is given up
+[necromancy_target]
+type=npc_uid
+
+[necromancy_fight_clock]
+type=int
+
+// on a helper: a monster it gave up on, left alone until the clock passes
+[necromancy_skip]
+type=npc_uid
+
+[necromancy_skip_until]
+type=int

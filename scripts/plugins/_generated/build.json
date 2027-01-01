@@ -1,0 +1,197 @@
+{
+    "overrides": [
+        {
+            "plugin": "hot_forge",
+            "header": "[oplocu,_anvil]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "fc547105f7"
+        },
+        {
+            "plugin": "hot_forge",
+            "header": "[label,smithing_anvil_interface]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "66cd52b24f"
+        },
+        {
+            "plugin": "hot_forge",
+            "header": "[label,attempt_smithing]",
+            "file": "scripts/skill_smithing/scripts/smithing/smithing.rs2",
+            "hash": "99e79c73dd"
+        },
+        {
+            "plugin": "timber",
+            "header": "[label,get_logs]",
+            "file": "scripts/skill_woodcutting/scripts/woodcut.rs2",
+            "hash": "5bfcad4105"
+        }
+    ],
+    "patches": [
+        {
+            "plugin": "timber",
+            "type": "dbrow",
+            "name": "maple_tree_table",
+            "remove": [
+                "data=successchance,bronze_axe,8,25",
+                "data=successchance,iron_axe,12,37",
+                "data=successchance,steel_axe,16,50",
+                "data=successchance,black_axe,18,56",
+                "data=successchance,mithril_axe,20,62",
+                "data=successchance,adamant_axe,24,75",
+                "data=successchance,rune_axe,28,87"
+            ],
+            "add": [
+                "data=successchance,bronze_axe,10,31",
+                "data=successchance,iron_axe,15,46",
+                "data=successchance,steel_axe,20,62",
+                "data=successchance,black_axe,22,70",
+                "data=successchance,mithril_axe,25,78",
+                "data=successchance,adamant_axe,30,94",
+                "data=successchance,rune_axe,35,109"
+            ],
+            "source": "timber/configs/maple.patch:4",
+            "file": "scripts/skill_woodcutting/configs/trees.dbrow"
+        }
+    ],
+    "maps": [
+        {
+            "plugin": "gull_isle",
+            "square": "m47_50",
+            "source": "gull_isle/maps/m47_50.patch",
+            "ops": [
+                {
+                    "op": "MAP",
+                    "level": 0,
+                    "x": 11,
+                    "z": 15,
+                    "from": "h30 u50",
+                    "to": "h30 u68",
+                    "line": 2
+                },
+                {
+                    "op": "MAP",
+                    "level": 0,
+                    "x": 11,
+                    "z": 16,
+                    "from": "h30 u50",
+                    "to": "h30 u68",
+                    "line": 3
+                },
+                {
+                    "op": "MAP",
+                    "level": 0,
+                    "x": 11,
+                    "z": 17,
+                    "from": "h30 u50",
+                    "to": "h30 u68",
+                    "line": 4
+                },
+                {
+                    "op": "MAP",
+                    "level": 0,
+                    "x": 12,
+                    "z": 16,
+                    "from": "h30 u50",
+                    "to": "h30 u68",
+                    "line": 5
+                },
+                {
+                    "op": "MAP",
+                    "level": 0,
+                    "x": 12,
+                    "z": 17,
+                    "from": "h30 u50",
+                    "to": "h30 u68",
+                    "line": 6
+                },
+                {
+                    "op": "LOC-",
+                    "level": 0,
+                    "x": 9,
+                    "z": 13,
+                    "data": "1301 10 1",
+                    "line": 7
+                },
+                {
+                    "op": "LOC+",
+                    "level": 0,
+                    "x": 11,
+                    "z": 15,
+                    "data": "gull_isle_rowboat 10 1",
+                    "line": 8
+                },
+                {
+                    "op": "NPC+",
+                    "level": 0,
+                    "x": 10,
+                    "z": 14,
+                    "data": "man",
+                    "line": 9
+                },
+                {
+                    "op": "OBJ+",
+                    "level": 0,
+                    "x": 10,
+                    "z": 18,
+                    "data": "net 1",
+                    "line": 10
+                }
+            ]
+        }
+    ],
+    "squares": [
+        {
+            "plugin": "gull_isle",
+            "square": "m100_100",
+            "file": "scripts/plugins/gull_isle/maps/m100_100.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m100_101",
+            "file": "scripts/plugins/gull_isle/maps/m100_101.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m100_102",
+            "file": "scripts/plugins/gull_isle/maps/m100_102.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m101_100",
+            "file": "scripts/plugins/gull_isle/maps/m101_100.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m101_101",
+            "file": "scripts/plugins/gull_isle/maps/m101_101.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m101_102",
+            "file": "scripts/plugins/gull_isle/maps/m101_102.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m102_100",
+            "file": "scripts/plugins/gull_isle/maps/m102_100.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m102_101",
+            "file": "scripts/plugins/gull_isle/maps/m102_101.jm2"
+        },
+        {
+            "plugin": "gull_isle",
+            "square": "m102_102",
+            "file": "scripts/plugins/gull_isle/maps/m102_102.jm2"
+        }
+    ],
+    "interfaces": [
+        {
+            "plugin": "necromancy",
+            "name": "prayer",
+            "file": "scripts/skill_prayer/interfaces/prayer.if",
+            "replacement": "scripts/plugins/necromancy/interfaces/prayer.if",
+            "hash": "040b98d914"
+        }
+    ]
+}

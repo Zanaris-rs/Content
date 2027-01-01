@@ -1,0 +1,29 @@
+// Every kill feeds Cooking and Prayer: bear meat and big bones. The rest is small.
+[proc,grizzlemaw_drops](coord $coord)
+obj_add($coord, big_bones, 1, ^lootdrop_duration);
+obj_add($coord, raw_bear_meat, 1, ^lootdrop_duration);
+obj_add($coord, raw_bear_meat, 1, ^lootdrop_duration);
+
+def_int $pelt = ^grizzlemaw_pelt_drop_rate;
+if (random($pelt) = 0) {
+    obj_add($coord, grizzled_pelt, 1, ^lootdrop_duration);
+}
+
+~trail_easycluedrop(64, $coord);
+
+def_int $random = random(16);
+if ($random < 4) {
+    obj_add($coord, coins, ~random_range(40, 160), ^lootdrop_duration);
+} else if ($random < 6) {
+    obj_add($coord, raw_bear_meat, 1, ^lootdrop_duration);
+} else if ($random = 6) {
+    obj_add($coord, uncut_sapphire, 1, ^lootdrop_duration);
+}
+
+[ai_queue3,grizzlemaw_cub]
+gosub(npc_death);
+if (npc_findhero = ^false) {
+    return;
+}
+obj_add(npc_coord, bones, 1, ^lootdrop_duration);
+obj_add(npc_coord, raw_bear_meat, 1, ^lootdrop_duration);

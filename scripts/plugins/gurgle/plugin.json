@@ -1,0 +1,24 @@
+{
+    "name": "gurgle",
+    "version": "1.0.0",
+    "description": "Gurgle, a river troll on the bank below the Seers' Village fishing spots. Throws river stones at anyone out of reach and snatches raw fish from your pack to heal - bank your catch first. Drops fresh fish, feathers and bait, and rarely his hood.",
+    "revision": 289,
+    "api": "^1.2",
+    "tier": "content",
+    "license": "MIT",
+    "settings": {
+        "stone_maxhit": { "type": "int", "default": 14, "min": 0, "max": 99, "description": "Max hit of a thrown river stone." },
+        "snatch_heal": { "type": "int", "default": 12, "min": 0, "max": 130, "description": "Hitpoints he restores by eating a fish from your pack." },
+        "hood_drop_rate": { "type": "int", "default": 16, "min": 1, "description": "1 in this many kills drops his hood." }
+    },
+    "spawns": [
+        { "npc": "gurgle", "coord": "0_39_53_36_24" }
+    ],
+    "assets": [
+        { "from": "377-wip", "model": "models/obj/obj_ham_hood.ob2", "as": "plugin_river_troll_hood" },
+        { "from": "377-wip", "model": "models/obj/obj_ham_hood_manwear.ob2", "as": "plugin_river_troll_hood_manwear", "rig": "human" },
+        { "from": "377-wip", "model": "models/obj/obj_ham_hood_womanwear.ob2", "as": "plugin_river_troll_hood_womanwear", "rig": "human" },
+        { "from": "377-wip", "model": "models/obj/obj_pickpocket_guide_mham.ob2", "as": "plugin_river_troll_hood_manhead", "rig": "chathead" },
+        { "from": "377-wip", "model": "models/obj/obj_ham_hood_womanhead.ob2", "as": "plugin_river_troll_hood_womanhead", "rig": "chathead" }
+    ]
+}

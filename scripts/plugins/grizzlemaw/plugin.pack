@@ -1,0 +1,8 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+npc auto grizzlemaw
+npc auto grizzlemaw_cub
+obj auto grizzled_pelt
+obj auto cert_grizzled_pelt
+obj auto grizzled_cape
+obj auto cert_grizzled_cape
+varp auto grizzlemaw_kills

@@ -1,0 +1,31 @@
+// Every kill: one load of ore to smelt, raw and unnoted - a few minutes at a furnace, not a
+// stack for the market. Adamantite now and then, runite very rarely.
+[proc,forgebound_drops](coord $coord)
+def_int $load = random(3);
+def_namedobj $ore = iron_ore;
+def_int $count = ~random_range(6, 9);
+if ($load = 1) {
+    $ore = coal;
+    $count = ~random_range(6, 10);
+} else if ($load = 2) {
+    $ore = mithril_ore;
+    $count = ~random_range(3, 5);
+}
+while ($count > 0) {
+    obj_add($coord, $ore, 1, ^lootdrop_duration);
+    $count = sub($count, 1);
+}
+
+if (random(6) = 0) {
+    obj_add($coord, adamantite_ore, 1, ^lootdrop_duration);
+}
+if (random(96) = 0) {
+    obj_add($coord, runite_ore, 1, ^lootdrop_duration);
+}
+
+def_int $core = ^forgebound_core_drop_rate;
+if (random($core) = 0) {
+    obj_add($coord, forgebound_core, 1, ^lootdrop_duration);
+}
+
+~trail_hardcluedrop(96, $coord);
